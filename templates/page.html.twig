@@ -1,0 +1,53 @@
+{#
+  A page of CBX in the application's layout.
+
+  `cbx_layout` is the template of `cbx.layout` (or the bare document for a dialog's content). It needs the blocks
+  title, stylesheets, javascripts and body, as base.html.twig of a new Symfony application has them.
+
+  A page of the back office gets the bundle's frame (`cbx_frame`): _frame_sidebar and _frame_topbar. With
+  `cbx.back_office_frame: false` it gets only the small bar that names who is signed in (_staff_bar).
+
+  To change this page, copy it to templates/bundles/CbxBundle/page.html.twig.
+#}
+{% extends cbx_layout %}
+
+{% block title %}{{ cbx_page.title ?: cbx_site_name }}{% endblock %}
+
+{% block stylesheets %}
+{{ parent() }}
+{{ include('@Cbx/_head.html.twig') }}
+{% if cbx_is_back_office %}
+{{ include('@Cbx/_color_scheme.html.twig') }}
+{% endif %}
+{% if cbx_staff %}
+<link rel="stylesheet" href="{{ cbx_asset('back-office.css') }}">
+<script src="{{ cbx_asset('back-office.js') }}" defer></script>
+{% endif %}
+{% endblock %}
+
+{% block body %}
+{% if cbx_frame %}
+<div class="cbx-host-frame">
+    {# Before the first paint: the side bar as the person left it (back-office.js keeps the choice) #}
+    <script>try{if(localStorage.getItem('cbx-host-sidebar')==='folded'&&!matchMedia('(max-width: 767px)').matches){document.currentScript.parentElement.classList.add('cbx-host-frame-folded')}}catch(e){}</script>
+    {{ include('@Cbx/_frame_sidebar.html.twig') }}
+    <div class="cbx-host-frame-main">
+        {{ include('@Cbx/_frame_topbar.html.twig') }}
+        <main class="cbx-host-frame-content">
+            {{ include('@Cbx/_messages.html.twig') }}
+            <div class="cbx-host-page cbx-host-back-office">
+{{ cbx_body|raw }}
+            </div>
+        </main>
+    </div>
+    <div class="cbx-host-frame-shade" hidden></div>
+</div>
+{% else %}
+{{ include('@Cbx/_staff_bar.html.twig') }}
+{{ include('@Cbx/_messages.html.twig') }}
+<div class="cbx-host-page {{ cbx_is_back_office ? 'cbx-host-back-office' : 'cbx-host-storefront' }}">
+{{ cbx_body|raw }}
+</div>
+{% endif %}
+{{ include('@Cbx/_body_end.html.twig') }}
+{% endblock %}

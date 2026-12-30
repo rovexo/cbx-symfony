@@ -1,0 +1,17 @@
+{#
+  The small bar above the back office for an application that draws its own frame (`cbx.back_office_frame: false`):
+  who is signed in, and the way out. With the bundle's frame the person's menu of the top bar has both.
+
+  To change it, copy it to templates/bundles/CbxBundle/_staff_bar.html.twig; to leave it out (the application's
+  back-office layout has its own), make that copy empty. The form needs the field _token and posts to the route
+  cbx_staff_sign_out. Look: public/back-office.css (classes and --cbx-staff-bar-* properties).
+#}
+{% if cbx_staff %}
+<div class="cbx-staff-bar">
+    <span class="cbx-staff-bar-name">{{ cbx_staff.name }}</span>
+    <form class="cbx-staff-bar-form" method="post" action="{{ path('cbx_staff_sign_out') }}">
+        <input type="hidden" name="_token" value="{{ cbx_staff.token }}">
+        <button class="cbx-staff-bar-button" type="submit">{{ cbx_text('STAFF_BAR_SIGN_OUT', 'Sign out') }}</button>
+    </form>
+</div>
+{% endif %}

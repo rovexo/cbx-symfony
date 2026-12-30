@@ -1,0 +1,34 @@
+{#
+  What a visitor or a member of staff reads when CBX refused a page (SymfonyDelivery::refuse()): cbx_status is 404
+  or 410 (not part of this shop: an add-on it has not, a record that is gone) or 403 (not allowed); cbx_reason is
+  what CBX said about it, or empty. It is the
+  content of a page; the application's layout, and in the back office the frame, are around it.
+
+  To change it, copy it to templates/bundles/CbxBundle/unavailable.html.twig. The texts are CBX's (cbx_text): a
+  store changes one in its customization folder. Look: public/pages.css (.cbx-host-unavailable*), which takes the
+  page's own font and colours.
+#}
+<link rel="stylesheet" href="{{ cbx_asset('pages.css') }}">
+<section class="cbx-host-unavailable" data-status="{{ cbx_status }}">
+    <p class="cbx-host-unavailable-status" aria-hidden="true">{{ cbx_status }}</p>
+    <h1 class="cbx-host-unavailable-title">{{ cbx_title }}</h1>
+    {% if cbx_status == 403 %}
+    <p class="cbx-host-unavailable-text">{{ cbx_is_signed_in ? cbx_text('HOST_FORBIDDEN_TEXT', 'Your account does not have access to it.') : cbx_text('HOST_FORBIDDEN_SIGN_IN_TEXT', 'Please sign in to open it.') }}</p>
+    {% else %}
+    <p class="cbx-host-unavailable-text">{{ cbx_text('HOST_UNAVAILABLE_TEXT', 'What you are looking for is not available here, or it has moved.') }}</p>
+    {% endif %}
+    {# What CBX itself said about it, e.g. "This record was not found among your sales partners." #}
+    {% if cbx_reason|default('') %}
+    <p class="cbx-host-unavailable-reason">{{ cbx_reason }}</p>
+    {% endif %}
+    <div class="cbx-host-unavailable-actions">
+        {% if cbx_is_back_office %}
+        <a class="cbx-host-unavailable-button cbx-host-unavailable-button-main" href="{{ path('cbx_back_office') }}">{{ cbx_text('Dashboard') }}</a>
+        {% else %}
+        <a class="cbx-host-unavailable-button cbx-host-unavailable-button-main" href="{{ path('cbx_page') }}">{{ cbx_text('HOST_UNAVAILABLE_BACK', 'Back to the shop') }}</a>
+        {% if cbx_status == 403 and not cbx_is_signed_in and cbx_sign_in_url != '' %}
+        <a class="cbx-host-unavailable-button" href="{{ cbx_sign_in_url }}">{{ cbx_text('LOGIN_TITLE', 'Sign in') }}</a>
+        {% endif %}
+        {% endif %}
+    </div>
+</section>

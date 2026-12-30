@@ -1,0 +1,53 @@
+{#
+  "Sign-in security" of the back office (Controller\StaffSecurityController): the password, the authenticator app,
+  the backup codes and the passkeys of the person who is signed in. It is the content of a back-office page; the
+  frame around it is page.html.twig.
+
+  To change it, copy this file or a part (security/) to templates/bundles/CbxBundle/. The texts are CBX's (cbx_text):
+  a store changes one in its customization folder. Every form needs its fields and the token (_token) as they are and
+  posts to the route cbx_staff_security_act with its action. What a form answers stands in its own section
+  (security/_answer.html.twig).
+  Look: public/back-office.css (.cbx-host-security*). Script: staff-security.js (adding a passkey, the questions
+  before something is removed, the busy buttons, copying the codes); it needs the classes named there.
+#}
+<div class="cbx-host-security">
+    <header class="cbx-host-security-head">
+        <h1 class="cbx-host-security-title">{{ cbx_text('HOST_FRAME_SECURITY', 'Sign-in security') }}</h1>
+        <p class="cbx-host-security-who">{{ cbx_email }}</p>
+    </header>
+
+    {% if cbx_support.secondFactor or cbx_support.passkeys %}
+    <section class="cbx-host-security-card cbx-host-security-state">
+        {% if cbx_is_protected and not cbx_asks_second_step %}
+        <span class="cbx-host-security-badge cbx-host-security-badge-on">{{ cbx_text('ACCOUNT_SECURITY_STATE_PASSKEY', 'Passkey on') }}</span>
+        <p class="cbx-host-security-text">{{ cbx_text('ACCOUNT_SECURITY_STATE_PASSKEY_TEXT', 'You can sign in with your passkey. Your password still works on its own too. With an authenticator app, it also asks for a code.') }}</p>
+        {% elseif cbx_is_protected %}
+        <span class="cbx-host-security-badge cbx-host-security-badge-on">{{ cbx_text('ACCOUNT_SECURITY_STATE_ON', 'Second step on') }}</span>
+        <p class="cbx-host-security-text">{{ cbx_text('ACCOUNT_SECURITY_STATE_ON_TEXT', 'Signing in needs your password and a second step: a code from your authenticator app, a backup code or a passkey.') }}</p>
+        {% else %}
+        <span class="cbx-host-security-badge">{{ cbx_text('ACCOUNT_SECURITY_STATE_OFF', 'Password only') }}</span>
+        <p class="cbx-host-security-text">{{ cbx_text('ACCOUNT_SECURITY_STATE_OFF_TEXT', 'You sign in with your e-mail address and password. Add an authenticator app or a passkey to protect your account better.') }}</p>
+        {% endif %}
+    </section>
+    {% endif %}
+
+    {% if cbx_codes %}
+    {{ include('@Cbx/security/codes.html.twig') }}
+    {% endif %}
+
+    {{ include('@Cbx/security/password.html.twig') }}
+
+    {% if cbx_support.secondFactor %}
+    {{ include('@Cbx/security/app.html.twig') }}
+    {{ include('@Cbx/security/backup_codes.html.twig') }}
+    {% endif %}
+
+    {% if cbx_support.passkeys %}
+    {{ include('@Cbx/security/passkeys.html.twig') }}
+    {% endif %}
+
+    {% if cbx_is_protected %}
+    <p class="cbx-host-security-text cbx-host-security-help">{{ cbx_text('ACCOUNT_SECURITY_LOST_HELP', 'If you ever lose your device and your backup codes: sign in with your password and choose "I have none of these any more". The store then helps you.') }}</p>
+    {% endif %}
+</div>
+<script type="module" src="{{ cbx_asset('staff-security.js') }}" data-passkeys="{{ cbx_passkeys_url }}"></script>

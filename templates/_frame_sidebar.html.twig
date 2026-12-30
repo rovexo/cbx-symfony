@@ -1,0 +1,25 @@
+{#
+  The side bar of the back office: the store's name, the switch that folds the bar, CBX's logo (_frame_logo) and
+  CBX's menu.
+
+  What the menu holds is CBX's alone (`cbx_frame.menu` is CBX's own menu view, with the catalogue's tree): a store
+  adds or changes an entry with the event onConfigboxGetAdminMenu or a template of the view `adminmainmenu` in its
+  customization folder, never here. This file draws what is around it.
+
+  To change it, copy it to templates/bundles/CbxBundle/_frame_sidebar.html.twig. back-office.js needs the classes
+  cbx-host-sidebar and cbx-host-sidebar-toggle. Look: public/back-office.css (--cbx-host-* properties).
+#}
+<nav class="cbx-host-sidebar" id="cbx-host-sidebar" aria-label="CBX">
+    <a class="cbx-host-sidebar-brand" href="{{ path('cbx_back_office') }}">
+        {{ include('@Cbx/_icon.html.twig', {name: 'box', size: 24}) }}
+        <span class="cbx-host-sidebar-label">{{ cbx_site_name }}</span>
+    </a>
+    <button class="cbx-host-sidebar-toggle" type="button" aria-expanded="true" aria-controls="cbx-host-sidebar-menu">
+        {{ include('@Cbx/_icon.html.twig', {name: 'toggle'}) }}
+        <span class="cbx-host-sidebar-label">{{ cbx_text('HOST_FRAME_TOGGLE_MENU', 'Toggle Menu') }}</span>
+    </button>
+    <div class="cbx-host-sidebar-menu" id="cbx-host-sidebar-menu">
+        <div class="cbx-host-sidebar-heading">{{ include('@Cbx/_frame_logo.html.twig') }}</div>
+        {{ cbx_frame.menu|raw }}
+    </div>
+</nav>

@@ -1,0 +1,16 @@
+{
+    "bundles": {
+        "Rovexo\\CbxSymfony\\CbxSymfonyBundle": ["all"]
+    },
+    "copy-from-recipe": {
+        "config/": "%CONFIG_DIR%/"
+    },
+    "gitignore": [
+        "/cbx/data/",
+        "/%VAR_DIR%/cbx/",
+        "/%PUBLIC_DIR%/cbx/"
+    ],
+    "composer-scripts": {
+        "cbx:host:link": "symfony-cmd"
+    }
+}

@@ -1,0 +1,8 @@
+{# What a form of the section `at` answered: a problem or what was done. Empty otherwise. #}
+<div class="cbx-host-security-answer" aria-live="polite">
+    {% if cbx_problem.at == at and cbx_problem.text != '' %}
+    <div class="cbx-host-message cbx-host-message-error" role="alert">{{ cbx_problem.text }}</div>
+    {% elseif cbx_done.at == at and cbx_done.text != '' %}
+    <div class="cbx-host-message cbx-host-message-success" role="status">{{ cbx_done.text }}</div>
+    {% endif %}
+</div>

@@ -1,0 +1,1506 @@
+/* ===================================================================================================
+ * The back office of CBX in an application without a back office of its own: the frame around CBX's
+ * screens (templates/_frame_sidebar.html.twig, _frame_topbar.html.twig) and the staff's sign-in page
+ * (templates/staff_sign_in.html.twig). Script: back-office.js.
+ *
+ * Classes and custom properties only, low specificity, no !important: an application's own stylesheet
+ * changes the look by setting the --cbx-host-* properties on .cbx-host-frame and .cbx-host-signin, or
+ * by its own rules for the classes.
+ *
+ * Light and dark like CBX's screens inside (assets/css/admin-theme.css): data-bs-theme="dark" or
+ * "light" on the page or on a parent decides; without one the browser's setting does. The two dark
+ * blocks below are the same apart from what switches them on.
+ *
+ * Contents: 1 properties, 2 frame, 3 side bar, 4 CBX's menu in the side bar, 5 the catalogue's tree,
+ * 6 top bar and the person's menu, 7 messages, 8 buttons and fields, 9 sign-in page, 9b sign-in security,
+ * 10 phones,
+ * 11 the small bar for an application with a frame of its own.
+ * ================================================================================================= */
+
+/* ---------------------------------------------------------------------------------------------------
+ * 1 Properties
+ * ------------------------------------------------------------------------------------------------- */
+.cbx-host-frame,
+.cbx-host-signin {
+	--cbx-host-bg: #f0f4fb;
+	--cbx-host-surface: #ffffff;
+	--cbx-host-surface-2: #f6f6f7;
+	--cbx-host-text: #212529;
+	--cbx-host-text-strong: #111111;
+	--cbx-host-text-muted: #5c636a;
+	--cbx-host-border: #dddddd;
+	--cbx-host-border-strong: #b9bec4;
+	--cbx-host-brand: #025a8d;
+	--cbx-host-brand-text: #ffffff;
+	--cbx-host-link: #025a8d;
+	--cbx-host-danger-text: #b02a37;
+	--cbx-host-danger-bg: #f7e4e3;
+	--cbx-host-success-text: #146c43;
+	--cbx-host-success-bg: #e3f3e8;
+	--cbx-host-warn-text: #7a4a00;
+	--cbx-host-warn-bg: #fdf6e8;
+	--cbx-host-warn-border: #efd3a1;
+	--cbx-host-info-bg: #e7f1f8;
+	--cbx-host-input-bg: #ffffff;
+	--cbx-host-shadow: 0 8px 24px rgba(0, 0, 0, .18);
+
+	--cbx-host-topbar-bg: #1b2c48;
+	--cbx-host-topbar-text: #ffffff;
+	--cbx-host-pill-bg: #1f6fb2;
+	--cbx-host-pill-text: #ffffff;
+
+	--cbx-host-sidebar-bg: #2b4a78;
+	--cbx-host-sidebar-brand-bg: #2f5d93;
+	--cbx-host-sidebar-toggle-bg: #3a5f95;
+	--cbx-host-sidebar-active-bg: #3d6aa6;
+	--cbx-host-sidebar-line: #4a6ea3;
+	--cbx-host-sidebar-text: #ffffff;
+	--cbx-host-sidebar-text-muted: #d5e0ef;
+	--cbx-host-sidebar-input-bg: #223c63;
+	--cbx-host-sidebar-badge-bg: #f4a63b;
+	--cbx-host-sidebar-badge-text: #1b1300;
+
+	--cbx-host-sidebar-width: 300px;
+	--cbx-host-sidebar-folded-width: 56px;
+	--cbx-host-topbar-height: 60px;
+	--cbx-host-radius: 6px;
+	--cbx-host-radius-card: 8px;
+	--cbx-host-font: system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+}
+
+[data-bs-theme="dark"] .cbx-host-frame,
+[data-bs-theme="dark"] .cbx-host-signin,
+.cbx-host-frame[data-bs-theme="dark"],
+.cbx-host-signin[data-bs-theme="dark"] {
+	--cbx-host-bg: #1a1d20;
+	--cbx-host-surface: #212529;
+	--cbx-host-surface-2: #2b3035;
+	--cbx-host-text: #dee2e6;
+	--cbx-host-text-strong: #f8f9fa;
+	--cbx-host-text-muted: #adb5bd;
+	--cbx-host-border: #495057;
+	--cbx-host-border-strong: #6c757d;
+	--cbx-host-brand: #4dabf7;
+	--cbx-host-brand-text: #0b1c2a;
+	--cbx-host-link: #6ea8fe;
+	--cbx-host-danger-text: #ea868f;
+	--cbx-host-danger-bg: #341b1c;
+	--cbx-host-success-text: #75b798;
+	--cbx-host-success-bg: #16301f;
+	--cbx-host-warn-text: #f2c47e;
+	--cbx-host-warn-bg: #2e2616;
+	--cbx-host-warn-border: #6b5220;
+	--cbx-host-info-bg: #14283a;
+	--cbx-host-input-bg: #2b3035;
+	--cbx-host-shadow: 0 8px 24px rgba(0, 0, 0, .5);
+
+	--cbx-host-topbar-bg: #0e1115;
+	--cbx-host-pill-bg: #1a6fb5;
+
+	--cbx-host-sidebar-bg: #15191e;
+	--cbx-host-sidebar-brand-bg: #0e1115;
+	--cbx-host-sidebar-toggle-bg: #1d2329;
+	--cbx-host-sidebar-active-bg: #1a6fb5;
+	--cbx-host-sidebar-line: #2b3035;
+	--cbx-host-sidebar-text: #f8f9fa;
+	--cbx-host-sidebar-text-muted: #adb5bd;
+	--cbx-host-sidebar-input-bg: #0e1115;
+}
+
+@media (prefers-color-scheme: dark) {
+	:root:not([data-bs-theme="light"]) .cbx-host-frame:not([data-bs-theme="light"]),
+	:root:not([data-bs-theme="light"]) .cbx-host-signin:not([data-bs-theme="light"]) {
+		--cbx-host-bg: #1a1d20;
+		--cbx-host-surface: #212529;
+		--cbx-host-surface-2: #2b3035;
+		--cbx-host-text: #dee2e6;
+		--cbx-host-text-strong: #f8f9fa;
+		--cbx-host-text-muted: #adb5bd;
+		--cbx-host-border: #495057;
+		--cbx-host-border-strong: #6c757d;
+		--cbx-host-brand: #4dabf7;
+		--cbx-host-brand-text: #0b1c2a;
+		--cbx-host-link: #6ea8fe;
+		--cbx-host-danger-text: #ea868f;
+		--cbx-host-danger-bg: #341b1c;
+		--cbx-host-success-text: #75b798;
+		--cbx-host-success-bg: #16301f;
+		--cbx-host-warn-text: #f2c47e;
+		--cbx-host-warn-bg: #2e2616;
+		--cbx-host-warn-border: #6b5220;
+		--cbx-host-info-bg: #14283a;
+		--cbx-host-input-bg: #2b3035;
+		--cbx-host-shadow: 0 8px 24px rgba(0, 0, 0, .5);
+
+		--cbx-host-topbar-bg: #0e1115;
+		--cbx-host-pill-bg: #1a6fb5;
+
+		--cbx-host-sidebar-bg: #15191e;
+		--cbx-host-sidebar-brand-bg: #0e1115;
+		--cbx-host-sidebar-toggle-bg: #1d2329;
+		--cbx-host-sidebar-active-bg: #1a6fb5;
+		--cbx-host-sidebar-line: #2b3035;
+		--cbx-host-sidebar-text: #f8f9fa;
+		--cbx-host-sidebar-text-muted: #adb5bd;
+		--cbx-host-sidebar-input-bg: #0e1115;
+	}
+}
+
+/* ---------------------------------------------------------------------------------------------------
+ * 2 Frame
+ * ------------------------------------------------------------------------------------------------- */
+body:has(> .cbx-host-frame),
+body:has(> .cbx-host-signin) {
+	margin: 0;
+}
+
+.cbx-host-frame {
+	display: flex;
+	min-height: 100vh;
+	background: var(--cbx-host-bg);
+	color: var(--cbx-host-text);
+}
+
+.cbx-host-frame-main {
+	display: flex;
+	flex: 1 1 auto;
+	flex-direction: column;
+	/* A wide table inside scrolls in its own box instead of pushing the page past the window */
+	min-width: 0;
+}
+
+.cbx-host-frame-content {
+	flex: 1 1 auto;
+	min-width: 0;
+	padding: 28px 32px;
+}
+
+/* CBX's screens keep room above them for a host's toolbar (a margin and a padding on the outer view). The frame
+ * has no toolbar there: the screen begins where the frame's own padding ends */
+.cbx-host-frame-content .view-admin {
+	margin-top: 0;
+	padding-top: 0;
+}
+
+/* CBX prints its sign above every screen for a host that shows none: the frame's bars have it, and the
+ * row it stood in keeps no height of its own */
+.cbx-host-frame .view-admin .configbox-heading {
+	min-height: 0;
+}
+
+.cbx-host-frame-shade {
+	position: fixed;
+	inset: 0;
+	z-index: 1040;
+	background: rgba(0, 0, 0, .45);
+}
+
+.cbx-host-icon {
+	flex-shrink: 0;
+}
+
+.cbx-host-frame :focus-visible,
+.cbx-host-signin :focus-visible {
+	outline: 3px solid var(--cbx-host-brand);
+	outline-offset: 2px;
+}
+
+.cbx-host-sidebar :focus-visible,
+.cbx-host-topbar :focus-visible {
+	outline-color: #ffffff;
+	outline-offset: -3px;
+}
+
+/* ---------------------------------------------------------------------------------------------------
+ * 3 Side bar
+ * ------------------------------------------------------------------------------------------------- */
+.cbx-host-sidebar {
+	position: sticky;
+	top: 0;
+	display: flex;
+	flex: 0 0 var(--cbx-host-sidebar-width);
+	flex-direction: column;
+	width: var(--cbx-host-sidebar-width);
+	height: 100vh;
+	box-sizing: border-box;
+	overflow: hidden;
+	background: var(--cbx-host-sidebar-bg);
+	color: var(--cbx-host-sidebar-text);
+	font-family: var(--cbx-host-font);
+	font-size: 15px;
+	line-height: 1.4;
+}
+
+.cbx-host-sidebar-brand,
+.cbx-host-sidebar-toggle {
+	display: flex;
+	flex-shrink: 0;
+	align-items: center;
+	gap: 10px;
+	box-sizing: border-box;
+	padding: 0 16px;
+	color: var(--cbx-host-sidebar-text);
+	text-decoration: none;
+	white-space: nowrap;
+}
+
+.cbx-host-sidebar-brand {
+	height: var(--cbx-host-topbar-height);
+	background: var(--cbx-host-sidebar-brand-bg);
+	font-size: 20px;
+	font-weight: 700;
+}
+
+.cbx-host-sidebar-label {
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.cbx-host-sidebar-toggle {
+	width: 100%;
+	height: 40px;
+	border: 0;
+	background: var(--cbx-host-sidebar-toggle-bg);
+	font: inherit;
+	text-align: left;
+	cursor: pointer;
+}
+
+.cbx-host-sidebar-brand:hover,
+.cbx-host-sidebar-toggle:hover {
+	background: var(--cbx-host-sidebar-active-bg);
+	color: var(--cbx-host-sidebar-text);
+}
+
+/* With the catalogue's tree in it the menu can be far taller than the window: it scrolls by itself, and the
+ * store's name and the switch stay where they are */
+.cbx-host-sidebar-menu {
+	flex: 1 1 auto;
+	min-height: 0;
+	overflow-x: hidden;
+	overflow-y: auto;
+	scrollbar-width: thin;
+}
+
+.cbx-host-sidebar-heading {
+	display: flex;
+	align-items: center;
+	min-height: 48px;
+	padding: 0 16px;
+	font-weight: 700;
+}
+
+.cbx-host-sidebar-logo {
+	display: block;
+	height: 16px;
+	width: auto;
+}
+
+/* Folded: a strip with the store's sign and the switch. The menu needs the width, so it goes. */
+.cbx-host-frame-folded .cbx-host-sidebar {
+	flex-basis: var(--cbx-host-sidebar-folded-width);
+	width: var(--cbx-host-sidebar-folded-width);
+}
+
+.cbx-host-frame-folded .cbx-host-sidebar-label,
+.cbx-host-frame-folded .cbx-host-sidebar-menu {
+	display: none;
+}
+
+.cbx-host-frame-folded .cbx-host-sidebar-brand,
+.cbx-host-frame-folded .cbx-host-sidebar-toggle {
+	justify-content: center;
+	padding: 0;
+}
+
+.cbx-host-frame-folded .cbx-host-icon-knob {
+	transform: translateX(8px);
+}
+
+/* ---------------------------------------------------------------------------------------------------
+ * 4 CBX's menu in the side bar (the view adminmainmenu, printed as CBX makes it)
+ *
+ * CBX's own stylesheet draws it as a column on the page's surface, with icons in front. Here it is rows
+ * of the side bar. Its views are token roots (.cb-content) that set CBX's text colours again, hence
+ * the properties on each.
+ * ------------------------------------------------------------------------------------------------- */
+.cbx-host-sidebar .cb-content {
+	--cb-text: var(--cbx-host-sidebar-text);
+	--cb-text-strong: var(--cbx-host-sidebar-text);
+	--cb-text-muted: var(--cbx-host-sidebar-text-muted);
+	--cb-brand: var(--cbx-host-sidebar-text);
+	--cb-surface: transparent;
+}
+
+.cbx-host-sidebar .view-adminmainmenu {
+	margin: 0;
+	padding: 0 0 24px;
+	background: transparent;
+	color: inherit;
+	font-family: inherit;
+	font-size: inherit;
+}
+
+.cbx-host-sidebar .view-adminmainmenu .cb-menu-list {
+	margin: 0;
+	padding: 6px 0;
+	border-bottom: 1px solid var(--cbx-host-sidebar-line);
+}
+
+.cbx-host-sidebar .view-adminmainmenu > .cb-menu-list:first-child {
+	padding-top: 0;
+}
+
+.cbx-host-sidebar .view-adminmainmenu > .cb-menu-list:last-of-type,
+.cbx-host-sidebar .view-adminmainmenu .cb-menu-subitems .cb-menu-list {
+	border-bottom: 0;
+}
+
+.cbx-host-sidebar .view-adminmainmenu .cb-menu-subitems .cb-menu-list {
+	padding: 0;
+}
+
+.cbx-host-sidebar .view-adminmainmenu .cb-menu-list .cb-menu-item {
+	margin: 0;
+	padding: 0;
+}
+
+.cbx-host-sidebar .view-adminmainmenu .cb-menu-link,
+.cbx-host-sidebar .view-adminmainmenu .trigger-toggle-sub-items {
+	display: flex;
+	align-items: center;
+	min-height: 40px;
+	margin: 0;
+	padding: 0 16px 0 28px;
+	color: var(--cbx-host-sidebar-text);
+	background: transparent;
+	font-size: 15px;
+	font-weight: 400;
+	line-height: 1.4;
+	text-decoration: none;
+	cursor: pointer;
+}
+
+/* No icons in front: the side bar's rows have none */
+.cbx-host-sidebar .view-adminmainmenu .cb-menu-link:before,
+.cbx-host-sidebar .view-adminmainmenu .trigger-toggle-sub-items:before {
+	content: none;
+}
+
+.cbx-host-sidebar .view-adminmainmenu .cb-menu-link:hover,
+.cbx-host-sidebar .view-adminmainmenu .cb-menu-link:focus-visible,
+.cbx-host-sidebar .view-adminmainmenu .trigger-toggle-sub-items:hover,
+.cbx-host-sidebar .view-adminmainmenu .cb-menu-item--current > .cb-menu-link {
+	color: var(--cbx-host-sidebar-text);
+	background: var(--cbx-host-sidebar-active-bg);
+	text-decoration: none;
+}
+
+.cbx-host-sidebar .view-adminmainmenu .cb-menu-item--current > .cb-menu-link,
+.cbx-host-sidebar .view-adminmainmenu .cb-menu-item--has-current > .trigger-toggle-sub-items {
+	font-weight: 600;
+}
+
+/* A group: its title is a button, the row around it the click area; the chevron says open or closed */
+.cbx-host-sidebar .view-adminmainmenu .cb-menu-toggle {
+	flex: 1 1 auto;
+	min-width: 0;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	background: transparent;
+	color: inherit;
+	font: inherit;
+	text-align: left;
+	cursor: pointer;
+}
+
+.cbx-host-sidebar .view-adminmainmenu .trigger-toggle-sub-items:after {
+	content: "";
+	flex-shrink: 0;
+	width: 14px;
+	height: 14px;
+	margin-left: 8px;
+	background: currentColor;
+	-webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 3 4 4-4 4'/%3E%3C/svg%3E") center / contain no-repeat;
+	mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 3 4 4-4 4'/%3E%3C/svg%3E") center / contain no-repeat;
+	transition: transform .15s ease-in-out;
+}
+
+.cbx-host-sidebar .view-adminmainmenu .trigger-toggle-sub-items.opened:after {
+	transform: rotate(90deg);
+}
+
+.cbx-host-sidebar .view-adminmainmenu .cb-menu-subitems.opened {
+	margin: 0;
+	padding: 0;
+	border: 0;
+}
+
+.cbx-host-sidebar .view-adminmainmenu .cb-menu-subitems .cb-menu-link {
+	min-height: 34px;
+	padding-left: 44px;
+	font-size: 14px;
+}
+
+.cbx-host-sidebar .view-adminmainmenu .cb-menu-badge {
+	margin-left: 8px;
+	padding: 1px 7px;
+	border-radius: 4px;
+	background: var(--cbx-host-sidebar-badge-bg);
+	color: var(--cbx-host-sidebar-badge-text);
+	font-size: 12px;
+	font-weight: 700;
+}
+
+/* ---------------------------------------------------------------------------------------------------
+ * 5 The catalogue's tree, under Products
+ * ------------------------------------------------------------------------------------------------- */
+.cbx-host-sidebar .view-adminmainmenu .item-adminproducttree > .cb-menu-subitems.opened {
+	padding: 6px 12px 10px 28px;
+}
+
+.cbx-host-sidebar .view-adminmainmenu .cb-tree-wrapper {
+	margin: 0;
+	color: var(--cbx-host-sidebar-text);
+	font-size: 14px;
+}
+
+/* Tree rows as flex rows, as in the core's own side-bar stylesheet for Joomla: the name takes the room and
+ * ends in an ellipsis, the two signs of the edit mode (copy, then remove) stand after it. CBX's own rules give
+ * a name a fixed width for a wider column and set the signs back over its end. */
+.cbx-host-sidebar .view-adminproducttree li > div {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	column-gap: .3rem;
+}
+
+.cbx-host-sidebar .view-adminproducttree li > div > .cb-tree-edit-link {
+	flex: 1 1 0;
+	min-width: 0;
+	max-width: none;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.cbx-host-sidebar .view-adminproducttree li > div > .trigger-remove,
+.cbx-host-sidebar .view-adminproducttree li > div > .trigger-copy {
+	position: static;
+	left: auto;
+	margin: 0;
+	padding: 0 .15rem;
+	background: none;
+	color: inherit;
+	font-size: .8rem;
+	line-height: 1.4;
+	vertical-align: middle;
+	opacity: .65;
+}
+
+.cbx-host-sidebar .view-adminproducttree li > div > .trigger-copy {
+	order: 2;
+}
+
+.cbx-host-sidebar .view-adminproducttree li > div > .trigger-remove {
+	order: 3;
+}
+
+.cbx-host-sidebar .view-adminproducttree li > div > ul {
+	order: 4;
+	flex-basis: 100%;
+}
+
+.cbx-host-sidebar .view-adminproducttree li > div > .trigger-copy::before {
+	font-size: inherit;
+}
+
+.cbx-host-sidebar .view-adminproducttree li > div > .trigger-remove:hover,
+.cbx-host-sidebar .view-adminproducttree li > div > .trigger-copy:hover {
+	opacity: 1;
+}
+
+/* A row holds its whole open subtree, so a fill would paint the product and all its pages: a hovered
+ * name gets a lighter colour instead */
+.cbx-host-sidebar .view-adminproducttree a,
+.cbx-host-sidebar .view-adminproducttree a:hover,
+.cbx-host-sidebar .view-adminproducttree a:focus,
+.cbx-host-sidebar .view-adminproducttree li > div > * {
+	color: var(--cbx-host-sidebar-text);
+	background-color: transparent;
+	text-decoration: none;
+}
+
+.cbx-host-sidebar .view-adminproducttree a.cb-tree-add-link {
+	color: var(--cbx-host-sidebar-text-muted);
+	font-size: 13px;
+}
+
+.cbx-host-sidebar .view-adminproducttree a.cb-tree-edit-link:hover,
+.cbx-host-sidebar .view-adminproducttree a.cb-tree-add-link:hover {
+	color: hsl(205, 90%, 80%);
+}
+
+.cbx-host-sidebar .view-adminproducttree li.cb-tree-product > div:has(> .cb-tree-trigger.trigger-opened) {
+	margin-bottom: 0;
+	background: none;
+	box-shadow: none;
+}
+
+.cbx-host-sidebar .view-adminproducttree input.form-control,
+.cbx-host-sidebar .view-adminproducttree .ts-wrapper.single .ts-control {
+	min-height: 36px;
+	border: 1px solid var(--cbx-host-sidebar-line);
+	border-radius: 4px;
+	background-color: var(--cbx-host-sidebar-input-bg);
+	color: var(--cbx-host-sidebar-text);
+	font-family: inherit;
+	font-size: 14px;
+}
+
+.cbx-host-sidebar .view-adminproducttree input.form-control::placeholder {
+	color: var(--cbx-host-sidebar-text);
+	opacity: .6;
+}
+
+.cbx-host-sidebar .view-adminproducttree .ts-wrapper .ts-control .item,
+.cbx-host-sidebar .view-adminproducttree .ts-wrapper .ts-control input {
+	color: var(--cbx-host-sidebar-text);
+	font-size: 14px;
+}
+
+.cbx-host-sidebar .view-adminproducttree .ts-wrapper .ts-control .item[data-value="0"] {
+	opacity: .6;
+}
+
+.cbx-host-sidebar .view-adminproducttree .ts-dropdown {
+	border-color: var(--cbx-host-sidebar-line);
+	background: var(--cbx-host-sidebar-input-bg);
+	color: var(--cbx-host-sidebar-text);
+	font-size: 14px;
+}
+
+.cbx-host-sidebar .view-adminproducttree .ts-dropdown .option.active,
+.cbx-host-sidebar .view-adminproducttree .ts-dropdown .option:hover {
+	background: var(--cbx-host-sidebar-active-bg);
+	color: var(--cbx-host-sidebar-text);
+}
+
+/* ---------------------------------------------------------------------------------------------------
+ * 6 Top bar and the person's menu
+ * ------------------------------------------------------------------------------------------------- */
+.cbx-host-topbar {
+	position: relative;
+	z-index: 1030;
+	display: flex;
+	flex-shrink: 0;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	height: var(--cbx-host-topbar-height);
+	box-sizing: border-box;
+	padding: 0 20px;
+	background: var(--cbx-host-topbar-bg);
+	color: var(--cbx-host-topbar-text);
+	font-family: var(--cbx-host-font);
+}
+
+.cbx-host-topbar-title {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	font-size: 20px;
+	font-weight: 600;
+}
+
+.cbx-host-topbar-tools {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	min-width: 0;
+}
+
+.cbx-host-topbar-menu-button {
+	display: none;
+	align-items: center;
+	justify-content: center;
+	width: 44px;
+	height: 44px;
+	padding: 0;
+	border: 0;
+	background: transparent;
+	color: var(--cbx-host-topbar-text);
+	cursor: pointer;
+}
+
+.cbx-host-pill {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	max-width: 280px;
+	height: 36px;
+	box-sizing: border-box;
+	padding: 0 14px;
+	border: 0;
+	border-radius: 18px;
+	background: var(--cbx-host-pill-bg);
+	color: var(--cbx-host-pill-text);
+	font: inherit;
+	font-size: 14px;
+	font-weight: 600;
+	text-decoration: none;
+	white-space: nowrap;
+	cursor: pointer;
+}
+
+.cbx-host-pill > span {
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.cbx-host-pill:hover {
+	color: var(--cbx-host-pill-text);
+	filter: brightness(1.1);
+	text-decoration: none;
+}
+
+.cbx-host-user-menu {
+	position: relative;
+}
+
+.cbx-host-user-menu-button[aria-expanded="true"] .cbx-host-icon-chevron {
+	transform: rotate(180deg);
+}
+
+.cbx-host-user-menu-panel {
+	position: absolute;
+	top: 42px;
+	right: 0;
+	display: flex;
+	flex-direction: column;
+	width: 260px;
+	box-sizing: border-box;
+	padding: 8px;
+	border: 1px solid var(--cbx-host-border);
+	border-radius: var(--cbx-host-radius-card);
+	background: var(--cbx-host-surface);
+	box-shadow: var(--cbx-host-shadow);
+	color: var(--cbx-host-text);
+	font-size: 15px;
+}
+
+.cbx-host-user-menu-panel[hidden] {
+	display: none;
+}
+
+.cbx-host-user-menu-who {
+	display: flex;
+	flex-direction: column;
+	padding: 8px 12px 10px;
+	border-bottom: 1px solid var(--cbx-host-border);
+	color: var(--cbx-host-text-muted);
+	font-size: 14px;
+}
+
+.cbx-host-user-menu-who-name {
+	color: var(--cbx-host-text-strong);
+	font-size: 15px;
+	font-weight: 600;
+}
+
+.cbx-host-user-menu-form {
+	display: flex;
+	flex-direction: column;
+	margin: 0;
+}
+
+.cbx-host-user-menu-item {
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	min-height: 44px;
+	box-sizing: border-box;
+	padding: 4px 12px;
+	border: 0;
+	border-radius: var(--cbx-host-radius);
+	background: transparent;
+	color: var(--cbx-host-text);
+	font: inherit;
+	text-align: left;
+	text-decoration: none;
+	cursor: pointer;
+}
+
+.cbx-host-user-menu-item:hover {
+	background: var(--cbx-host-surface-2);
+	color: var(--cbx-host-text);
+	text-decoration: none;
+}
+
+.cbx-host-user-menu-hint {
+	color: var(--cbx-host-text-muted);
+	font-size: 13px;
+}
+
+/* Wide screens have the shop's pill in the bar; phones have the entry in the menu instead */
+.cbx-host-user-menu-shop {
+	display: none;
+}
+
+/* ---------------------------------------------------------------------------------------------------
+ * 7 Messages: what CBX tells the person ("Saved."), and what a sign-in answers
+ * ------------------------------------------------------------------------------------------------- */
+.cbx-host-message {
+	margin: 0 0 16px;
+	padding: 12px 14px;
+	border: 1px solid transparent;
+	border-radius: var(--cbx-host-radius);
+	background: var(--cbx-host-info-bg, #e7f1f8);
+	color: var(--cbx-host-text, #212529);
+	font-family: var(--cbx-host-font, system-ui, sans-serif);
+	font-size: 15px;
+	line-height: 1.4;
+}
+
+.cbx-host-message-warning {
+	border-color: var(--cbx-host-warn-border, #efd3a1);
+	background: var(--cbx-host-warn-bg, #fdf6e8);
+	color: var(--cbx-host-warn-text, #7a4a00);
+}
+
+.cbx-host-message-error {
+	background: var(--cbx-host-danger-bg, #f7e4e3);
+	color: var(--cbx-host-danger-text, #b02a37);
+}
+
+.cbx-host-message-success {
+	background: var(--cbx-host-success-bg, #e3f3e8);
+	color: var(--cbx-host-success-text, #146c43);
+}
+
+/* ---------------------------------------------------------------------------------------------------
+ * 8 Buttons and fields of the bundle's own pages
+ * ------------------------------------------------------------------------------------------------- */
+.cbx-host-button {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 10px;
+	height: 46px;
+	box-sizing: border-box;
+	padding: 0 20px;
+	border: 1px solid var(--cbx-host-border-strong);
+	border-radius: var(--cbx-host-radius);
+	background: var(--cbx-host-surface-2);
+	color: var(--cbx-host-text);
+	font: inherit;
+	font-size: 16px;
+	text-decoration: none;
+	cursor: pointer;
+}
+
+.cbx-host-button:hover {
+	filter: brightness(1.1);
+	text-decoration: none;
+}
+
+.cbx-host-button-primary {
+	border-color: transparent;
+	background: var(--cbx-host-brand);
+	color: var(--cbx-host-brand-text);
+	font-weight: 600;
+}
+
+.cbx-host-button-primary:hover {
+	color: var(--cbx-host-brand-text);
+}
+
+.cbx-host-button-busy {
+	opacity: .65;
+	pointer-events: none;
+}
+
+.cbx-host-field {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+}
+
+.cbx-host-label-row {
+	display: flex;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 12px;
+}
+
+.cbx-host-label {
+	color: var(--cbx-host-text-strong);
+	font-size: 15px;
+	font-weight: 600;
+}
+
+.cbx-host-input-row {
+	display: flex;
+	gap: 8px;
+}
+
+.cbx-host-input {
+	flex: 1 1 auto;
+	min-width: 0;
+	height: 44px;
+	box-sizing: border-box;
+	padding: 0 12px;
+	border: 1px solid var(--cbx-host-border-strong);
+	border-radius: var(--cbx-host-radius);
+	background: var(--cbx-host-input-bg);
+	color: var(--cbx-host-text);
+	font: inherit;
+	font-size: 16px;
+}
+
+.cbx-host-button-small {
+	height: 36px;
+	padding: 0 14px;
+	font-size: 14px;
+}
+
+.cbx-host-button-danger {
+	border-color: var(--cbx-host-danger-text);
+	background: transparent;
+	color: var(--cbx-host-danger-text);
+}
+
+/* ---------------------------------------------------------------------------------------------------
+ * 9 Sign-in page
+ * ------------------------------------------------------------------------------------------------- */
+.cbx-host-signin {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 20px;
+	min-height: 100vh;
+	box-sizing: border-box;
+	padding: 40px 16px;
+	background: var(--cbx-host-bg);
+	color: var(--cbx-host-text);
+	font-family: var(--cbx-host-font);
+	font-size: 16px;
+	line-height: 1.5;
+}
+
+.cbx-host-signin a {
+	color: var(--cbx-host-link);
+	text-decoration: none;
+}
+
+.cbx-host-signin a:hover {
+	text-decoration: underline;
+}
+
+.cbx-host-signin a.cbx-host-button:hover {
+	text-decoration: none;
+}
+
+.cbx-host-signin a.cbx-host-button-primary {
+	color: var(--cbx-host-brand-text);
+}
+
+.cbx-host-signin-store {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 4px;
+	text-align: center;
+}
+
+.cbx-host-signin-store-name {
+	color: var(--cbx-host-text-strong);
+	font-size: 22px;
+	font-weight: 700;
+}
+
+.cbx-host-signin-store-area {
+	color: var(--cbx-host-text-muted);
+	font-size: 15px;
+}
+
+.cbx-host-signin-card {
+	display: flex;
+	flex-direction: column;
+	gap: 18px;
+	width: 100%;
+	max-width: 420px;
+	box-sizing: border-box;
+	margin: 0;
+	padding: 32px;
+	border: 1px solid var(--cbx-host-border);
+	border-radius: var(--cbx-host-radius-card);
+	background: var(--cbx-host-surface);
+}
+
+.cbx-host-signin-card-wide {
+	max-width: 440px;
+}
+
+.cbx-host-signin-title {
+	margin: 0;
+	color: var(--cbx-host-text-strong);
+	font-size: 22px;
+	font-weight: 600;
+	line-height: 1.3;
+}
+
+.cbx-host-signin-text {
+	margin: 0;
+}
+
+.cbx-host-signin-forgot {
+	font-size: 14px;
+}
+
+.cbx-host-signin-show {
+	height: 44px;
+	padding: 0 14px;
+	font-size: 15px;
+}
+
+.cbx-host-signin-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 12px;
+	margin: 0;
+}
+
+/* What the sign-in answers: under the button, in a place kept free for it, so that nothing above moves
+ * when it appears. Two lines of a message are 68px (two of 21px, the padding and the border), and the
+ * centred page would move by half of every pixel the card grows. */
+.cbx-host-signin-answer {
+	display: flex;
+	flex-direction: column;
+	justify-content: flex-start;
+	min-height: 72px;
+}
+
+.cbx-host-signin-answer .cbx-host-message {
+	margin: 0;
+}
+
+/* The states after the password: the second step (a code of the app, a backup code, a passkey), "I have
+ * none of these any more" and the request that was sent; and the passkey's button above the password's
+ * form. */
+
+/* A form inside the card (the code's), laid out as the card is */
+.cbx-host-signin-card .cbx-host-signin-form {
+	display: flex;
+	flex-direction: column;
+	gap: 18px;
+	margin: 0;
+}
+
+/* "Sign in with a passkey": as high as the button that signs in, but quiet */
+.cbx-host-signin-passkey {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 10px;
+	height: 46px;
+	font-size: 16px;
+	font-weight: 600;
+}
+
+/* "or", between the passkey's button and the password's form */
+.cbx-host-signin-or {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	color: var(--cbx-host-text-muted);
+	font-size: 14px;
+}
+
+.cbx-host-signin-or::before,
+.cbx-host-signin-or::after {
+	content: "";
+	flex: 1;
+	border-top: 1px solid var(--cbx-host-border);
+}
+
+/* The code: large and spaced, as it is read off a phone */
+.cbx-host-signin-code {
+	font-size: 20px;
+	letter-spacing: .2em;
+}
+
+/* The other ways to confirm, each a row a finger can hit */
+.cbx-host-signin-ways {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	margin: 0;
+	padding: 14px 0 0;
+	border-top: 1px solid var(--cbx-host-border);
+	list-style: none;
+	font-size: 15px;
+}
+
+.cbx-host-signin-way {
+	display: inline-flex;
+	align-items: center;
+	min-height: 32px;
+}
+
+/* The way back to the password: it posts a form, and reads as a link */
+.cbx-host-signin-back {
+	margin: 0;
+	font-size: 15px;
+}
+
+.cbx-host-button-link {
+	padding: 0;
+	border: 0;
+	background: none;
+	color: var(--cbx-host-link);
+	font: inherit;
+	cursor: pointer;
+}
+
+.cbx-host-button-link:hover {
+	text-decoration: underline;
+}
+
+/* The way to the shop, under the card */
+.cbx-host-signin-shop {
+	font-size: 15px;
+}
+
+/* "What happened?": two choices, the second with a line on what it does */
+.cbx-host-choices {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+	min-width: 0;
+	margin: 0;
+	padding: 0;
+	border: 0;
+}
+
+.cbx-host-choices .cbx-host-label {
+	margin-bottom: 4px;
+	padding: 0;
+}
+
+.cbx-host-choice {
+	display: flex;
+	align-items: flex-start;
+	gap: 10px;
+	min-height: 32px;
+	line-height: 1.4;
+	cursor: pointer;
+}
+
+.cbx-host-choice input {
+	flex: none;
+	width: 20px;
+	height: 20px;
+	margin: 1px 0 0;
+	accent-color: var(--cbx-host-brand);
+}
+
+.cbx-host-choice-hint {
+	display: block;
+	color: var(--cbx-host-text-muted);
+	font-size: 14px;
+}
+
+/* The lines for whoever runs the website, and the command in them */
+.cbx-host-signin-hint {
+	margin: 0;
+	padding: 12px 14px;
+	border-radius: var(--cbx-host-radius, 6px);
+	background: var(--cbx-host-info-bg);
+	font-size: 15px;
+	line-height: 1.45;
+}
+
+.cbx-host-signin-hint code {
+	display: block;
+	margin-top: 4px;
+	padding: 0;
+	background: none;
+	color: var(--cbx-host-text-strong);
+	font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+	font-size: 14px;
+	overflow-wrap: anywhere;
+}
+
+/* ---------------------------------------------------------------------------------------------------
+ * 9b "Sign-in security": the staff's own page for password, app, backup codes and passkeys
+ * (templates/staff_security.html.twig and security/). One column of cards, as wide as a form reads well.
+ * ------------------------------------------------------------------------------------------------- */
+.cbx-host-security {
+	display: flex;
+	flex-direction: column;
+	gap: 20px;
+	max-width: 720px;
+	color: var(--cbx-host-text);
+	font-family: var(--cbx-host-font, system-ui, sans-serif);
+	font-size: 15px;
+	line-height: 1.5;
+}
+
+.cbx-host-security-title {
+	margin: 0;
+	color: var(--cbx-host-text-strong);
+	font-size: 24px;
+	font-weight: 600;
+	line-height: 1.3;
+}
+
+.cbx-host-security-who {
+	margin: 2px 0 0;
+	color: var(--cbx-host-text-muted);
+}
+
+.cbx-host-security-card {
+	display: flex;
+	flex-direction: column;
+	gap: 14px;
+	padding: 24px;
+	border: 1px solid var(--cbx-host-border);
+	border-radius: var(--cbx-host-radius-card);
+	background: var(--cbx-host-surface);
+}
+
+.cbx-host-security-heading {
+	margin: 0;
+	color: var(--cbx-host-text-strong);
+	font-size: 18px;
+	font-weight: 600;
+	line-height: 1.3;
+}
+
+.cbx-host-security-text {
+	margin: 0;
+}
+
+.cbx-host-security-muted {
+	color: var(--cbx-host-text-muted);
+}
+
+.cbx-host-security-state {
+	flex-direction: row;
+	align-items: flex-start;
+	gap: 14px;
+}
+
+.cbx-host-security-badge {
+	flex: 0 0 auto;
+	padding: 3px 10px;
+	border: 1px solid var(--cbx-host-border-strong);
+	border-radius: 999px;
+	color: var(--cbx-host-text-strong);
+	font-size: 13px;
+	font-weight: 600;
+	white-space: nowrap;
+}
+
+.cbx-host-security-badge-on {
+	border-color: transparent;
+	background: var(--cbx-host-success-bg, #e3f3e8);
+	color: var(--cbx-host-success-text, #146c43);
+}
+
+.cbx-host-security-form {
+	display: flex;
+	flex-direction: column;
+	gap: 14px;
+	max-width: 420px;
+	margin: 0;
+}
+
+.cbx-host-security-setup {
+	max-width: none;
+}
+
+.cbx-host-security-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 10px;
+}
+
+/* What a form answers: under its button. Empty, it takes no room. */
+.cbx-host-security-answer:empty {
+	display: none;
+}
+
+.cbx-host-security-answer .cbx-host-message,
+.cbx-host-security-card > .cbx-host-message {
+	margin: 0;
+}
+
+.cbx-host-security-list {
+	display: flex;
+	flex-direction: column;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.cbx-host-security-item {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 10px 16px;
+	padding: 12px 0;
+	border-top: 1px solid var(--cbx-host-border);
+}
+
+.cbx-host-security-item-text {
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+}
+
+.cbx-host-security-item-name {
+	color: var(--cbx-host-text-strong);
+	overflow-wrap: anywhere;
+}
+
+.cbx-host-security-item-actions {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-start;
+	gap: 8px;
+}
+
+.cbx-host-security-item-actions form {
+	margin: 0;
+}
+
+.cbx-host-security-rename > summary {
+	list-style: none;
+}
+
+.cbx-host-security-rename > summary::-webkit-details-marker {
+	display: none;
+}
+
+.cbx-host-security-rename[open] > summary {
+	display: none;
+}
+
+.cbx-host-security-rename-form {
+	display: flex;
+	gap: 8px;
+}
+
+.cbx-host-security-rename-form .cbx-host-input {
+	width: 220px;
+	height: 36px;
+	font-size: 15px;
+}
+
+.cbx-host-security-steps {
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+	margin: 0;
+	padding-left: 22px;
+}
+
+.cbx-host-security-steps > li {
+	padding-left: 4px;
+}
+
+.cbx-host-security-steps .cbx-host-field {
+	max-width: 420px;
+	margin-bottom: 12px;
+}
+
+/* The QR code is read by a phone's camera: always dark on white, in both colour schemes */
+.cbx-host-security-qr {
+	width: 200px;
+	margin: 12px 0;
+	padding: 8px;
+	border-radius: var(--cbx-host-radius);
+	background: #fff;
+}
+
+.cbx-host-security-qr svg {
+	display: block;
+	width: 100%;
+	height: auto;
+}
+
+.cbx-host-security-secret,
+.cbx-host-security-code {
+	color: var(--cbx-host-text-strong);
+	font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+	font-size: 15px;
+	letter-spacing: .04em;
+}
+
+.cbx-host-security-code-input {
+	max-width: 160px;
+	font-size: 20px;
+	letter-spacing: .2em;
+}
+
+.cbx-host-security-code-list {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+	gap: 8px 16px;
+	margin: 0;
+	padding: 16px;
+	border: 1px dashed var(--cbx-host-border-strong);
+	border-radius: var(--cbx-host-radius);
+	list-style: none;
+}
+
+@media (max-width: 575px) {
+	.cbx-host-security-card {
+		padding: 18px;
+	}
+
+	.cbx-host-security-state {
+		flex-direction: column;
+	}
+
+	.cbx-host-security-rename-form .cbx-host-input {
+		width: 150px;
+	}
+}
+
+/* ---------------------------------------------------------------------------------------------------
+ * 10 Phones: the side bar slides in over the page from the bar's menu button; the way to the shop is
+ * in the person's menu
+ * ------------------------------------------------------------------------------------------------- */
+@media (max-width: 767px) {
+	.cbx-host-sidebar {
+		position: fixed;
+		top: 0;
+		bottom: 0;
+		left: 0;
+		z-index: 1050;
+		flex-basis: auto;
+		width: min(var(--cbx-host-sidebar-width), 86vw);
+		transform: translateX(-100%);
+		transition: transform .2s ease-in-out;
+		visibility: hidden;
+	}
+
+	.cbx-host-frame-menu-open .cbx-host-sidebar {
+		transform: none;
+		visibility: visible;
+	}
+
+	.cbx-host-topbar {
+		height: 56px;
+		padding: 0 8px;
+	}
+
+	.cbx-host-topbar-menu-button {
+		display: flex;
+	}
+
+	.cbx-host-topbar-title {
+		font-size: 18px;
+	}
+
+	.cbx-host-topbar-shop,
+	.cbx-host-user-menu-name,
+	.cbx-host-user-menu-button .cbx-host-icon-chevron {
+		display: none;
+	}
+
+	.cbx-host-user-menu-button {
+		justify-content: center;
+		width: 44px;
+		height: 44px;
+		padding: 0;
+		border-radius: 22px;
+		background: transparent;
+	}
+
+	.cbx-host-user-menu-panel {
+		top: 48px;
+		width: min(260px, calc(100vw - 16px));
+	}
+
+	.cbx-host-user-menu-shop {
+		display: flex;
+	}
+
+	.cbx-host-frame-content {
+		padding: 20px 16px;
+	}
+
+	.cbx-host-signin {
+		justify-content: flex-start;
+		padding: 32px 16px;
+	}
+
+	.cbx-host-signin-card {
+		padding: 24px 20px;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.cbx-host-sidebar,
+	.cbx-host-sidebar .view-adminmainmenu .trigger-toggle-sub-items:after {
+		transition: none;
+	}
+}
+
+/* ---------------------------------------------------------------------------------------------------
+ * 11 The small bar for an application with a frame of its own (cbx.back_office_frame: false):
+ * templates/_staff_bar.html.twig
+ * ------------------------------------------------------------------------------------------------- */
+.cbx-staff-bar {
+	--cbx-staff-bar-background: #f4f5f7;
+	--cbx-staff-bar-text: #1c2430;
+	--cbx-staff-bar-border: #cdd3dc;
+	--cbx-staff-bar-accent: #1f5fbf;
+
+	display: flex;
+	align-items: center;
+	justify-content: flex-end;
+	gap: 16px;
+	padding: 8px 16px;
+	border-bottom: 1px solid var(--cbx-staff-bar-border);
+	background: var(--cbx-staff-bar-background);
+	color: var(--cbx-staff-bar-text);
+	font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+	font-size: 14px;
+	line-height: 1.4;
+}
+
+@media (prefers-color-scheme: dark) {
+	.cbx-staff-bar {
+		--cbx-staff-bar-background: #1c222b;
+		--cbx-staff-bar-text: #e8ecf1;
+		--cbx-staff-bar-border: #3a4350;
+		--cbx-staff-bar-accent: #6ea4f4;
+	}
+}
+
+.cbx-staff-bar-form {
+	margin: 0;
+}
+
+.cbx-staff-bar-button {
+	padding: 4px 12px;
+	border: 1px solid var(--cbx-staff-bar-border);
+	border-radius: 6px;
+	background: transparent;
+	color: var(--cbx-staff-bar-accent);
+	font: inherit;
+	cursor: pointer;
+}
+
+.cbx-staff-bar-button:hover,
+.cbx-staff-bar-button:focus-visible {
+	border-color: var(--cbx-staff-bar-accent);
+}

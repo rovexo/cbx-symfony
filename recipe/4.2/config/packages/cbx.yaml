@@ -1,0 +1,20 @@
+# CBX in this application. Every setting has a default: `bin/console config:dump-reference cbx` lists them,
+# vendor/rovexo/cbx-symfony/docs/configuration.md explains them.
+cbx:
+    # The store's name while CBX's own settings name none: page titles, mails, the staff's sign-in page
+    #site_name: 'My shop'
+
+    # The application's locale => CBX's language; the first is the shop's main language
+    #languages:
+    #    en: en-GB
+    #    de: de-DE
+
+    # The template the shop's pages extend. Yours has to have the blocks of @Cbx/layout.html.twig
+    # (docs/extending.md, "Templates")
+    #layout: 'base.html.twig'
+
+    # Where the shop and the back office are
+    #storefront_path: /shop
+    #back_office_path: /cbx-admin
+    # The shop's address in single languages, where it is not storefront_path with the locale in front
+    #storefront_paths: { de: /de/laden }

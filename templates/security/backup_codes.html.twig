@@ -1,0 +1,27 @@
+{# Backup codes: how many are left, and the form that makes new ones (field _token). #}
+<section class="cbx-host-security-card" id="cbx-host-security-backup">
+    <h2 class="cbx-host-security-heading">{{ cbx_text('ACCOUNT_SECURITY_BACKUP_TITLE', 'Backup codes') }}</h2>
+    <p class="cbx-host-security-text cbx-host-security-muted">{{ cbx_text('ACCOUNT_SECURITY_BACKUP_USE', 'For when your phone or your passkey is not at hand: each backup code works once, after your password. Keep them somewhere safe - printed, or in your password manager.') }}</p>
+
+    {% if cbx_backup_codes %}
+    <p class="cbx-host-security-text">
+        <strong>{{ cbx_text('ACCOUNT_SECURITY_BACKUP_LEFT', '%d of 10 codes left')|format(cbx_backup_codes.remaining) }}</strong>
+        {% if cbx_backup_codes.used != '' %}<span class="cbx-host-security-muted"> &middot; {{ cbx_text('ACCOUNT_SECURITY_LAST_USED', 'Last used: %s')|format(cbx_backup_codes.used) }}</span>{% endif %}
+    </p>
+    {% if cbx_backup_codes.remaining <= 3 %}
+    <div class="cbx-host-message cbx-host-message-warning" role="status">{{ cbx_text('ACCOUNT_SECURITY_BACKUP_FEW', 'Few backup codes are left. Make new ones now, before you need them.') }}</div>
+    {% endif %}
+    {% endif %}
+
+    {% if cbx_is_protected %}
+    <form class="cbx-host-security-form" method="post" action="{{ path('cbx_staff_security_act', {action: 'backup-codes'}) }}"{% if cbx_backup_codes %} data-confirm="{{ cbx_text('ACCOUNT_SECURITY_CONFIRM_NEW_CODES', 'Make new backup codes? Your current backup codes stop working.') }}"{% endif %}>
+        <input type="hidden" name="_token" value="{{ cbx_token }}">
+        <div class="cbx-host-security-actions">
+            <button class="cbx-host-button" type="submit" data-text-busy="{{ cbx_text('ACCOUNT_SECURITY_WORKING', 'One moment...') }}">{{ cbx_text('ACCOUNT_SECURITY_BACKUP_NEW', 'Make new backup codes') }}</button>
+        </div>
+        {{ include('@Cbx/security/_answer.html.twig', {at: 'codes'}) }}
+    </form>
+    {% else %}
+    <p class="cbx-host-security-text cbx-host-security-muted">{{ cbx_text('ACCOUNT_SECURITY_BACKUP_NEEDS_ONE', 'Backup codes come with an authenticator app or a passkey. Please set one up first.') }}</p>
+    {% endif %}
+</section>

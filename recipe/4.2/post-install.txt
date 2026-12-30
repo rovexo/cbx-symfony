@@ -1,0 +1,12 @@
+  * <fg=blue>CBX</> uses the application's database (MySQL or MariaDB), its mailer
+    and the website's address: set <comment>DATABASE_URL</>, <comment>MAILER_DSN</>
+    and <comment>DEFAULT_URI</> in <comment>.env</>.
+
+  * Set the store's name and languages in <comment>config/packages/cbx.yaml</>.
+
+  * Make the folders, the tables and the first administrator:
+    <comment>bin/console cbx:host:install</>
+    <comment>bin/console cbx:account:create you@example.org --administrator</>
+
+  * The shop is at <comment>/shop</>, the back office at <comment>/cbx-admin</>.
+    <fg=blue>Read</> vendor/rovexo/cbx-symfony/docs/index.md

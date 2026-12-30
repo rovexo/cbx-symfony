@@ -1,0 +1,74 @@
+{#
+  The second step of a sign-in whose password was right: cbx_way is the way shown (authenticator, backup_code or
+  passkey), cbx_ways the ones the account has. The other ways and "I have none of these any more" are links to the
+  same page. Fields: way, code, _token, return; a passkey's answer is posted by sign-in.js (field response).
+#}
+<div class="cbx-host-signin-card">
+    <h1 class="cbx-host-signin-title">{{ cbx_text('LOGIN_SECOND_STEP_TITLE', 'Confirm it is you') }}</h1>
+
+    {% if cbx_way == 'passkey' %}
+    <p class="cbx-host-signin-text">{{ cbx_text('LOGIN_SECOND_STEP_LEAD_PASSKEY', 'Use your passkey to confirm it is you.') }}</p>
+
+    <input type="hidden" name="_token" value="{{ cbx_token }}">
+    <input type="hidden" name="return" value="{{ cbx_return }}">
+
+    <button class="cbx-host-button cbx-host-button-primary cbx-host-signin-passkey cbx-host-signin-submit" type="button"
+        data-options-url="{{ path('cbx_staff_sign_in_passkey_options') }}"
+        data-submit-url="{{ path('cbx_staff_sign_in_confirm') }}"
+        data-way="passkey"
+        {{ include('@Cbx/sign_in/_passkey_texts.html.twig') }}>
+        {{ include('@Cbx/_icon.html.twig', {name: 'key'}) }}
+        <span>{{ cbx_text('LOGIN_SECOND_STEP_USE_PASSKEY_NOW', 'Use my passkey') }}</span>
+    </button>
+    {% else %}
+    <form class="cbx-host-signin-form" method="post" action="{{ path('cbx_staff_sign_in_confirm') }}">
+        <p class="cbx-host-signin-text">
+            {{ (cbx_way == 'backup_code')
+                ? cbx_text('LOGIN_SECOND_STEP_LEAD_BACKUP', 'Enter one of your backup codes. Each code works once.')
+                : cbx_text('LOGIN_SECOND_STEP_LEAD_APP', 'Open your authenticator app and enter the six-digit code it shows for this shop.') }}
+        </p>
+
+        <div class="cbx-host-field">
+            <label class="cbx-host-label" for="cbx-host-signin-code">{{ (cbx_way == 'backup_code') ? cbx_text('LOGIN_SECOND_STEP_CODE_BACKUP', 'Backup code') : cbx_text('LOGIN_SECOND_STEP_CODE_APP', 'Code from your app') }}</label>
+            {% if cbx_way == 'backup_code' %}
+            <input class="cbx-host-input cbx-host-signin-code" id="cbx-host-signin-code" name="code" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" required autofocus>
+            {% else %}
+            <input class="cbx-host-input cbx-host-signin-code" id="cbx-host-signin-code" name="code" type="text" inputmode="numeric" pattern="[0-9 ]*" maxlength="7" autocomplete="one-time-code" required autofocus>
+            {% endif %}
+        </div>
+
+        <input type="hidden" name="_token" value="{{ cbx_token }}">
+        <input type="hidden" name="way" value="{{ cbx_way }}">
+        <input type="hidden" name="return" value="{{ cbx_return }}">
+
+        <button class="cbx-host-button cbx-host-button-primary cbx-host-signin-submit" type="submit" data-text-busy="{{ cbx_text('LOGIN_SECOND_STEP_CHECKING', 'Checking...') }}">{{ cbx_text('LOGIN_SECOND_STEP_SUBMIT', 'Confirm and sign in') }}</button>
+    </form>
+    {% endif %}
+
+    <div class="cbx-host-signin-answer" aria-live="polite">
+        {% if cbx_problem.text != '' %}
+        <div class="cbx-host-message cbx-host-message-{{ cbx_problem.kind }}" role="alert">{{ cbx_problem.text }}</div>
+        {% endif %}
+    </div>
+
+    <ul class="cbx-host-signin-ways">
+        {% for other in cbx_ways %}
+        {% if other != cbx_way %}
+        <li><a class="cbx-host-signin-way" href="{{ path('cbx_staff_sign_in', {way: other, return: cbx_return}) }}">{{
+            (other == 'passkey') ? cbx_text('LOGIN_SECOND_STEP_USE_PASSKEY', 'Use a passkey instead')
+            : ((other == 'backup_code') ? cbx_text('LOGIN_SECOND_STEP_USE_BACKUP', 'Use a backup code instead')
+            : cbx_text('LOGIN_SECOND_STEP_USE_APP', 'Use the authenticator app instead'))
+        }}</a></li>
+        {% endif %}
+        {% endfor %}
+        <li><a class="cbx-host-signin-way" href="{{ path('cbx_staff_sign_in_help') }}">{{ cbx_text('LOGIN_HELP_OPEN', 'I have none of these any more') }}</a></li>
+    </ul>
+
+    <form class="cbx-host-signin-back" method="post" action="{{ path('cbx_staff_sign_in_cancel') }}">
+        <input type="hidden" name="_token" value="{{ cbx_token }}">
+        <button class="cbx-host-signin-way cbx-host-button-link" type="submit">{{ cbx_text('LOGIN_BACK_TO_SIGN_IN', 'Back to sign in') }}</button>
+    </form>
+</div>
+{% if cbx_way == 'passkey' %}
+<script type="module" src="{{ cbx_asset('sign-in.js') }}" data-passkeys="{{ cbx_passkeys_url }}"></script>
+{% endif %}

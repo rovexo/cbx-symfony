@@ -1,0 +1,58 @@
+{
+    "name": "rovexo/cbx-symfony",
+    "description": "CBX inside a Symfony application: the host that brings addresses, accounts, mail and the page around CBX's views.",
+    "type": "symfony-bundle",
+    "license": "proprietary",
+    "homepage": "https://www.cbx-configurator.com",
+    "support": {
+        "docs": "https://docs.cbx-configurator.com/docs/platform/symfony/symfony_quickstart"
+    },
+    "keywords": [
+        "symfony",
+        "bundle",
+        "product configurator",
+        "cpq",
+        "ecommerce"
+    ],
+    "require": {
+        "php": "~8.2.0 || ~8.3.0 || ~8.4.0 || ~8.5.0",
+        "ext-pdo": "*",
+        "ext-pdo_mysql": "*",
+        "composer-runtime-api": "^2.0",
+        "ezyang/htmlpurifier": "^4.19",
+        "geoip2/geoip2": "^2.0",
+        "intervention/image": "^3.9",
+        "psr/cache": "^2.0 || ^3.0",
+        "psr/container": "^1.1 || ^2.0",
+        "psr/log": "^1.1 || ^2.0 || ^3.0",
+        "symfony/config": "^7.4 || ^8.0",
+        "symfony/console": "^7.4 || ^8.0",
+        "symfony/dependency-injection": "^7.4 || ^8.0",
+        "symfony/event-dispatcher": "^7.4 || ^8.0",
+        "symfony/filesystem": "^7.4 || ^8.0",
+        "symfony/framework-bundle": "^7.4 || ^8.0",
+        "symfony/http-foundation": "^7.4 || ^8.0",
+        "symfony/http-kernel": "^7.4 || ^8.0",
+        "symfony/mailer": "^7.4 || ^8.0",
+        "symfony/mime": "^7.4 || ^8.0",
+        "symfony/routing": "^7.4 || ^8.0",
+        "symfony/service-contracts": "^3.5",
+        "symfony/twig-bundle": "^7.4 || ^8.0",
+        "twig/twig": "^3.12 || ^4.0",
+        "rovexo/cbx-lib": "4.2.0"
+    },
+    "suggest": {
+        "symfony/security-bundle": "To sign the bundle's accounts in at a firewall of your application (docs/accounts.md)",
+        "symfony/monolog-bundle": "Every line CBX logs goes to the log channel cbx",
+        "symfony/lock": "For CBX's cache in a cache pool of the application (cbx.cache_pool)",
+        "symfony/asset": "CBX's public files where the application's asset packages say: a CDN, a base path",
+        "doctrine/doctrine-bundle": "CBX's tables are kept out of Doctrine's schema tools (docs/doctrine.md)",
+        "symfony/scheduler": "CBX's scheduled work from the application's scheduler: the schedule cbx, with symfony/messenger and symfony/process (docs/configuration.md)"
+    },
+    "autoload": {
+        "psr-4": {
+            "Rovexo\\CbxSymfony\\": "src/"
+        }
+    },
+    "version": "4.2.0"
+}

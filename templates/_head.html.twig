@@ -1,0 +1,22 @@
+{# What CBX wants in the head of the page: meta tags, styles, scripts. The order is CBX's own; keep it. #}
+{% for name, content in cbx_page.metaTags %}
+<meta name="{{ name }}" content="{{ content }}">
+{% endfor %}
+{% if cbx_page.canonicalUrl != '' %}
+<link rel="canonical" href="{{ cbx_page.canonicalUrl }}">
+{% endif %}
+{% for link in cbx_page.headLinks %}
+<link rel="{{ link.relation }}" href="{{ link.url }}"{% if link.type != '' %} type="{{ link.type }}"{% endif %}>
+{% endfor %}
+{% for url, media in cbx_page.stylesheets %}
+<link rel="stylesheet" href="{{ url }}" media="{{ media }}">
+{% endfor %}
+{% for css in cbx_page.styles %}
+<style>{{ css|raw }}</style>
+{% endfor %}
+{% for url, script in cbx_page.scripts %}
+<script type="{{ script.type }}" src="{{ url }}"{{ script.defer ? ' defer' }}{{ script.async ? ' async' }}></script>
+{% endfor %}
+{% for code in cbx_page.headCode %}
+<script>{{ code|raw }}</script>
+{% endfor %}

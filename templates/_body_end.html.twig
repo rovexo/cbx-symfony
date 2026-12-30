@@ -1,0 +1,4 @@
+{# What CBX wants before the end of the body #}
+{% for code in cbx_page.bodyCode %}
+<script>{{ code|raw }}</script>
+{% endfor %}

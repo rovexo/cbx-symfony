@@ -1,0 +1,19 @@
+{#
+  Light or dark for the back office, before the first paint. CBX's screens and the Bootstrap parts in them go by
+  data-bs-theme on the page; an application that sets it itself (its own switch) keeps its choice, anybody else gets
+  the browser's setting, and follows it when it changes.
+
+  To decide otherwise, copy this file to templates/bundles/CbxBundle/_color_scheme.html.twig (empty: always light).
+#}
+<script>
+(() => {
+	const root = document.documentElement;
+	if (root.hasAttribute('data-bs-theme')) {
+		return;
+	}
+	const dark = window.matchMedia('(prefers-color-scheme: dark)');
+	const apply = () => root.setAttribute('data-bs-theme', dark.matches ? 'dark' : 'light');
+	apply();
+	dark.addEventListener('change', apply);
+})();
+</script>

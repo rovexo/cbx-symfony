@@ -1,0 +1,42 @@
+{#
+  Passkeys: the ones that are there, and the form that adds one. staff-security.js asks the browser on its submit:
+  it needs data-options-url on the form, puts what the browser answered into the field response and sends the form
+  (fields: title, response, _token).
+#}
+<section class="cbx-host-security-card" id="cbx-host-security-passkeys">
+    <h2 class="cbx-host-security-heading">{{ cbx_text('ACCOUNT_SECURITY_PASSKEYS_TITLE', 'Passkeys') }}</h2>
+    <p class="cbx-host-security-text cbx-host-security-muted">{{ cbx_text('ACCOUNT_SECURITY_PASSKEYS_TEXT', 'A passkey lets you sign in with your fingerprint, your face or your device PIN instead of your password. It is kept on your device or in your password manager and works only on this shop.') }}</p>
+
+    {% if cbx_passkeys %}
+    <ul class="cbx-host-security-list">
+        {% for factor in cbx_passkeys %}
+        {{ include('@Cbx/security/_factor.html.twig', {rename: true}) }}
+        {% endfor %}
+    </ul>
+    {% endif %}
+
+    <form class="cbx-host-security-form cbx-host-security-passkey-form" method="post" action="{{ path('cbx_staff_security_act', {action: 'passkey'}) }}"
+        data-options-url="{{ path('cbx_staff_security_act', {action: 'passkey-options'}) }}"
+        data-text-unsupported="{{ cbx_text('ACCOUNT_SECURITY_PASSKEY_UNSUPPORTED', 'This browser cannot make passkeys. Try another browser or your phone.') }}"
+        data-text-cancelled="{{ cbx_text('LOGIN_PASSKEY_CANCELLED', 'The passkey was not used. You can try again.') }}">
+        <input type="hidden" name="_token" value="{{ cbx_token }}">
+        <input type="hidden" name="response" value="">
+        <div class="cbx-host-field">
+            <label class="cbx-host-label" for="cbx-host-security-passkey-name">{{ cbx_text('Name') }}</label>
+            <input class="cbx-host-input" id="cbx-host-security-passkey-name" name="title" type="text" maxlength="100" placeholder="{{ cbx_text('ACCOUNT_SECURITY_PASSKEY_NAME_HINT', 'e.g. Laptop, iPhone') }}">
+        </div>
+        <div class="cbx-host-security-actions">
+            <button class="cbx-host-button{{ cbx_passkeys ? '' : ' cbx-host-button-primary' }}" type="submit" data-text-busy="{{ cbx_text('LOGIN_PASSKEY_WAITING', 'Waiting for your passkey...') }}">
+                {{ include('@Cbx/_icon.html.twig', {name: 'key'}) }}
+                <span>{{ cbx_text('ACCOUNT_SECURITY_PASSKEY_ADD', 'Add a passkey') }}</span>
+            </button>
+        </div>
+        <div class="cbx-host-security-answer" aria-live="polite">
+            {% if cbx_problem.at == 'passkeys' and cbx_problem.text != '' %}
+            <div class="cbx-host-message cbx-host-message-error" role="alert">{{ cbx_problem.text }}</div>
+            {% elseif cbx_done.at == 'passkeys' and cbx_done.text != '' %}
+            <div class="cbx-host-message cbx-host-message-success" role="status">{{ cbx_done.text }}</div>
+            {% endif %}
+        </div>
+    </form>
+</section>

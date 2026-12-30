@@ -1,0 +1,19 @@
+{#
+  The frame's icons, drawn in the text's colour. `name`: box (CBX), toggle, menu, person, out (opens the shop),
+  chevron, key. To use other icons, copy this file to templates/bundles/CbxBundle/_icon.html.twig.
+#}
+{% if name == 'box' %}
+<svg class="cbx-host-icon" aria-hidden="true" width="{{ size|default(22) }}" height="{{ size|default(22) }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3 4 7v10l8 4 8-4V7z"></path><path d="m4 7 8 4 8-4"></path><path d="M12 11v10"></path></svg>
+{% elseif name == 'toggle' %}
+<svg class="cbx-host-icon" aria-hidden="true" width="20" height="12" viewBox="0 0 20 12" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="1" y="1" width="18" height="10" rx="5"></rect><circle class="cbx-host-icon-knob" cx="6" cy="6" r="2.2" fill="currentColor"></circle></svg>
+{% elseif name == 'menu' %}
+<svg class="cbx-host-icon" aria-hidden="true" width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h16M3 11h16M3 16h16"></path></svg>
+{% elseif name == 'person' %}
+<svg class="cbx-host-icon" aria-hidden="true" width="{{ size|default(18) }}" height="{{ size|default(18) }}" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="9" cy="9" r="7.5"></circle><circle cx="9" cy="7" r="2.6"></circle><path d="M4.2 14.2c1-2.2 2.7-3.2 4.8-3.2s3.8 1 4.8 3.2"></path></svg>
+{% elseif name == 'out' %}
+<svg class="cbx-host-icon" aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h4v4"></path><path d="M13 3 7.5 8.5"></path><path d="M11 9.5V13H3V5h3.5"></path></svg>
+{% elseif name == 'chevron' %}
+<svg class="cbx-host-icon cbx-host-icon-chevron" aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 5 4 4 4-4"></path></svg>
+{% elseif name == 'key' %}
+<svg class="cbx-host-icon" aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="12" r="3.5"></circle><path d="M8.6 9.4 15 3"></path><path d="m12 6 2 2"></path></svg>
+{% endif %}

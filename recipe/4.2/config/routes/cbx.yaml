@@ -1,0 +1,4 @@
+# The shop, the back office and CBX's endpoints. Their addresses: storefront_path and back_office_path
+# in config/packages/cbx.yaml.
+cbx:
+    resource: '@CbxBundle/config/routes.php'

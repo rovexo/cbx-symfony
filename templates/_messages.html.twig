@@ -1,0 +1,14 @@
+{#
+  What CBX tells the person at the screen ("Saved."), kept in the session's flash messages by SymfonyMessages. The
+  texts are CBX's own and may hold a link, so they are printed as they are. The frame around them is always
+  there, empty without a message: screen readers hear a message that arrives, and a test has one place to read.
+#}
+<div class="cbx-host-messages" aria-live="polite">
+{%- if app.request and app.request.hasSession() -%}
+{%- for type in ['message', 'notice', 'warning', 'error'] -%}
+{%- for text in app.flashes('cbx-' ~ type) -%}
+<div class="cbx-host-message cbx-host-message-{{ type }}" role="{{ type == 'error' ? 'alert' : 'status' }}">{{ text|raw }}</div>
+{%- endfor -%}
+{%- endfor -%}
+{%- endif -%}
+</div>

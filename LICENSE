@@ -1,0 +1,13 @@
+CBX for Symfony (rovexo/cbx-symfony)
+
+Copyright (c) CBCRV LLC. All rights reserved.
+
+This package is proprietary software. It is not open source. It may be installed and used only
+with a valid CBX licence and under the terms of CBX:
+
+    https://www.cbx-configurator.com/en/terms
+
+CBCRV LLC is the licensor of CBX. "CBX" and "Rovexo" are names CBCRV LLC uses for its products.
+
+rovexo/cbx-lib is part of CBX and under the same terms. The other packages this one requires
+through Composer are not part of it and keep their own licences.

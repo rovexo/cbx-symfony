@@ -1,0 +1,57 @@
+{#
+  The authenticator app: the apps that are set up, the button that begins a set-up, and, in the answer to it
+  (cbx_setup), the key as a QR code and as text with the field for the first code. Fields of the second form: code,
+  title, _token, and setup_secret and setup_uri, which only bring the same QR code back after a wrong code.
+#}
+<section class="cbx-host-security-card" id="cbx-host-security-app">
+    <h2 class="cbx-host-security-heading">{{ cbx_text('ACCOUNT_SECURITY_APP_TITLE', 'Authenticator app') }}</h2>
+    <p class="cbx-host-security-text cbx-host-security-muted">{{ cbx_text('ACCOUNT_SECURITY_APP_TEXT', 'An app on your phone - for example Google Authenticator, Microsoft Authenticator or 1Password - shows a new six-digit code every 30 seconds. You enter it after your password.') }}</p>
+
+    {% if cbx_apps %}
+    <ul class="cbx-host-security-list">
+        {% for factor in cbx_apps %}
+        {{ include('@Cbx/security/_factor.html.twig') }}
+        {% endfor %}
+    </ul>
+    {% endif %}
+
+    {% if cbx_setup %}
+    <form class="cbx-host-security-form cbx-host-security-setup" method="post" action="{{ path('cbx_staff_security_act', {action: 'app-confirm'}) }}#cbx-host-security-app">
+        <input type="hidden" name="_token" value="{{ cbx_token }}">
+        <input type="hidden" name="setup_secret" value="{{ cbx_setup.secret }}">
+        <input type="hidden" name="setup_uri" value="{{ cbx_setup.uri }}">
+        <ol class="cbx-host-security-steps">
+            <li>
+                <p class="cbx-host-security-text">{{ cbx_text('ACCOUNT_SECURITY_APP_STEP_SCAN', 'Open your authenticator app, add an account and scan this code with it.') }}</p>
+                {% if cbx_setup.qr != '' %}
+                <div class="cbx-host-security-qr" role="img" aria-label="{{ cbx_text('ACCOUNT_SECURITY_APP_QR_LABEL', 'QR code for your authenticator app') }}">{{ cbx_setup.qr|raw }}</div>
+                {% endif %}
+                <p class="cbx-host-security-text cbx-host-security-muted">{{ cbx_text('ACCOUNT_SECURITY_APP_STEP_TYPE', 'Cannot scan? Type in this key instead:') }} <code class="cbx-host-security-secret">{{ cbx_setup.secret }}</code></p>
+            </li>
+            <li>
+                <div class="cbx-host-field">
+                    <label class="cbx-host-label" for="cbx-host-security-code">{{ cbx_text('ACCOUNT_SECURITY_APP_STEP_CODE', 'Enter the six-digit code the app shows now') }}</label>
+                    <input class="cbx-host-input cbx-host-security-code-input" id="cbx-host-security-code" name="code" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9 ]*" maxlength="7" required autofocus>
+                </div>
+                <div class="cbx-host-field">
+                    <label class="cbx-host-label" for="cbx-host-security-app-name">{{ cbx_text('Name') }}</label>
+                    <input class="cbx-host-input" id="cbx-host-security-app-name" name="title" type="text" maxlength="100" placeholder="{{ cbx_text('ACCOUNT_SECURITY_APP_NAME_HINT', 'e.g. My phone') }}" value="{{ app.request.request.get('title', '') }}">
+                </div>
+            </li>
+        </ol>
+        <div class="cbx-host-security-actions">
+            <button class="cbx-host-button cbx-host-button-primary" type="submit" data-text-busy="{{ cbx_text('LOGIN_SECOND_STEP_CHECKING', 'Checking...') }}">{{ cbx_text('ACCOUNT_SECURITY_APP_CONFIRM', 'Turn on') }}</button>
+            <a class="cbx-host-button" href="{{ path('cbx_staff_security') }}">{{ cbx_text('ACCOUNT_SECURITY_CANCEL', 'Cancel') }}</a>
+        </div>
+        {{ include('@Cbx/security/_answer.html.twig', {at: 'app'}) }}
+    </form>
+    {% else %}
+    <form class="cbx-host-security-form" method="post" action="{{ path('cbx_staff_security_act', {action: 'app'}) }}#cbx-host-security-app">
+        <input type="hidden" name="_token" value="{{ cbx_token }}">
+        <div class="cbx-host-security-actions">
+            <button class="cbx-host-button{{ cbx_apps ? '' : ' cbx-host-button-primary' }}" type="submit" data-text-busy="{{ cbx_text('ACCOUNT_SECURITY_WORKING', 'One moment...') }}">{{ cbx_apps ? cbx_text('ACCOUNT_SECURITY_APP_ADD_ANOTHER', 'Add another app') : cbx_text('ACCOUNT_SECURITY_APP_SET_UP', 'Set up an authenticator app') }}</button>
+        </div>
+        {{ include('@Cbx/security/_answer.html.twig', {at: 'app'}) }}
+    </form>
+    {% endif %}
+</section>

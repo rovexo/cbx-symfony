@@ -1,0 +1,12 @@
+{#
+  The request for help was sent. Where nobody else may reset the account (the only administrator), the server's
+  command is the way: it is named here for whoever runs the website.
+#}
+<div class="cbx-host-signin-card cbx-host-signin-card-wide">
+    <h1 class="cbx-host-signin-title">{{ cbx_text('HOST_HELP_ASKED_TITLE', 'The administrators have been told') }}</h1>
+    <p class="cbx-host-signin-text">{{ cbx_text('LOGIN_HELP_ASKED', 'Your request was sent. Somebody will get in touch with you. After that you get an e-mail with a link that works for 24 hours.') }}</p>
+    <p class="cbx-host-signin-hint">{{ cbx_text('HOST_HELP_ASKED_ONLY_ADMIN', 'If you are the only administrator: whoever runs the website can reset your sign-in on the server.') }} <code>{{ cbx_reset_command }}</code></p>
+    <div class="cbx-host-signin-actions">
+        <a class="cbx-host-button cbx-host-button-primary" href="{{ path('cbx_staff_sign_in') }}">{{ cbx_text('LOGIN_BACK_TO_SIGN_IN', 'Back to sign in') }}</a>
+    </div>
+</div>

@@ -1,0 +1,38 @@
+{#
+  The staff's sign-in page of the back office (Controller\StaffSignInController). cbx_state says what it shows, each a
+  part of its own under sign_in/: password (the form), step (a code of the app, a backup code or a passkey), help
+  ("I have none of these any more"), asked (the request was sent), other (signed in with an account that does not
+  work here).
+
+  To change it, copy this file or a part to templates/bundles/CbxBundle/. The texts are CBX's (cbx_text): a store
+  changes one in its customization folder. The forms need their fields and the token (_token) as they are. What a
+  step answers stands under its button, in a place kept free for it (cbx-host-signin-answer), so that nothing moves
+  when it appears.
+  Look: public/back-office.css (--cbx-host-* properties on .cbx-host-signin). Script: back-office.js (fields and
+  buttons), sign-in.js (the passkey buttons).
+#}
+{% extends cbx_layout %}
+
+{% block title %}{{ cbx_text('LOGIN_TITLE', 'Sign in') }} - {{ cbx_site_name }}{% endblock %}
+
+{% block stylesheets %}
+{{ parent() }}
+{{ include('@Cbx/_color_scheme.html.twig') }}
+<link rel="stylesheet" href="{{ cbx_asset('back-office.css') }}">
+<script src="{{ cbx_asset('back-office.js') }}" defer></script>
+{% endblock %}
+
+{% block body %}
+<main class="cbx-host-signin" data-state="{{ cbx_state }}">
+    <div class="cbx-host-signin-store">
+        <div class="cbx-host-signin-store-name">{{ cbx_site_name }}</div>
+        <div class="cbx-host-signin-store-area">{{ cbx_text('HOST_BACK_OFFICE', 'Back office') }}</div>
+    </div>
+
+    {{ include('@Cbx/sign_in/' ~ cbx_state ~ '.html.twig') }}
+
+    {% if cbx_state == 'password' %}
+    <a class="cbx-host-signin-shop" href="{{ cbx_shop_url }}">{{ cbx_text('HOST_BACK_TO_SHOP', 'Back to the shop') }}</a>
+    {% endif %}
+</main>
+{% endblock %}

@@ -1,0 +1,31 @@
+{#
+  One app or passkey in its list: name, dates, "Remove", and for a passkey "Rename" (rename: true). The forms'
+  fields: factor_id, _token, and title for the new name.
+#}
+<li class="cbx-host-security-item">
+    <div class="cbx-host-security-item-text">
+        <strong class="cbx-host-security-item-name">{{ factor.title }}</strong>
+        <span class="cbx-host-security-muted">
+            {% if factor.added != '' %}{{ cbx_text('ACCOUNT_SECURITY_ADDED_ON', 'Added %s')|format(factor.added) }} &middot; {% endif %}
+            {{ cbx_text('ACCOUNT_SECURITY_LAST_USED', 'Last used: %s')|format(factor.used != '' ? factor.used : cbx_text('ACCOUNT_SECURITY_NEVER_USED', 'Not used yet')) }}
+        </span>
+    </div>
+    <div class="cbx-host-security-item-actions">
+        {% if rename|default(false) %}
+        <details class="cbx-host-security-rename">
+            <summary class="cbx-host-button cbx-host-button-small">{{ cbx_text('ACCOUNT_SECURITY_RENAME', 'Rename') }}</summary>
+            <form class="cbx-host-security-rename-form" method="post" action="{{ path('cbx_staff_security_act', {action: 'passkey-rename'}) }}">
+                <input type="hidden" name="_token" value="{{ cbx_token }}">
+                <input type="hidden" name="factor_id" value="{{ factor.id }}">
+                <input class="cbx-host-input" name="title" type="text" value="{{ factor.title }}" maxlength="100" required aria-label="{{ cbx_text('ACCOUNT_SECURITY_RENAME_PROMPT', 'New name for this passkey') }}">
+                <button class="cbx-host-button cbx-host-button-primary cbx-host-button-small" type="submit" data-text-busy="{{ cbx_text('ACCOUNT_SECURITY_WORKING', 'One moment...') }}">{{ cbx_text('Save') }}</button>
+            </form>
+        </details>
+        {% endif %}
+        <form method="post" action="{{ path('cbx_staff_security_act', {action: 'remove'}) }}" data-confirm="{{ cbx_text('ACCOUNT_SECURITY_CONFIRM_REMOVE', 'Remove this? You can no longer use it to sign in.') }}">
+            <input type="hidden" name="_token" value="{{ cbx_token }}">
+            <input type="hidden" name="factor_id" value="{{ factor.id }}">
+            <button class="cbx-host-button cbx-host-button-small cbx-host-button-danger" type="submit" data-text-busy="{{ cbx_text('ACCOUNT_SECURITY_WORKING', 'One moment...') }}">{{ cbx_text('ACCOUNT_SECURITY_REMOVE', 'Remove') }}</button>
+        </form>
+    </div>
+</li>
