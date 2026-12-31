@@ -1,4 +1,4 @@
-{# Backup codes: how many are left, and the form that makes new ones (field _token). #}
+{# Backup codes: how many are left, and the form that makes new ones (fields _token, current_password). #}
 <section class="cbx-host-security-card" id="cbx-host-security-backup">
     <h2 class="cbx-host-security-heading">{{ cbx_text('ACCOUNT_SECURITY_BACKUP_TITLE', 'Backup codes') }}</h2>
     <p class="cbx-host-security-text cbx-host-security-muted">{{ cbx_text('ACCOUNT_SECURITY_BACKUP_USE', 'For when your phone or your passkey is not at hand: each backup code works once, after your password. Keep them somewhere safe - printed, or in your password manager.') }}</p>
@@ -14,13 +14,21 @@
     {% endif %}
 
     {% if cbx_is_protected %}
-    <form class="cbx-host-security-form" method="post" action="{{ path('cbx_staff_security_act', {action: 'backup-codes'}) }}"{% if cbx_backup_codes %} data-confirm="{{ cbx_text('ACCOUNT_SECURITY_CONFIRM_NEW_CODES', 'Make new backup codes? Your current backup codes stop working.') }}"{% endif %}>
-        <input type="hidden" name="_token" value="{{ cbx_token }}">
-        <div class="cbx-host-security-actions">
-            <button class="cbx-host-button" type="submit" data-text-busy="{{ cbx_text('ACCOUNT_SECURITY_WORKING', 'One moment...') }}">{{ cbx_text('ACCOUNT_SECURITY_BACKUP_NEW', 'Make new backup codes') }}</button>
-        </div>
-        {{ include('@Cbx/security/_answer.html.twig', {at: 'codes'}) }}
-    </form>
+    <details class="cbx-host-security-ask cbx-host-security-new-codes"{{ cbx_problem.at == 'codes' ? ' open' : '' }}>
+        <summary class="cbx-host-button">{{ cbx_text('ACCOUNT_SECURITY_BACKUP_NEW', 'Make new backup codes') }}</summary>
+        <form class="cbx-host-security-form" method="post" action="{{ path('cbx_staff_security_act', {action: 'backup-codes'}) }}">
+            {% if cbx_backup_codes %}
+            <p class="cbx-host-security-text">{{ cbx_text('ACCOUNT_SECURITY_CONFIRM_NEW_CODES', 'Make new backup codes? Your current backup codes stop working.') }}</p>
+            {% endif %}
+            <input type="hidden" name="_token" value="{{ cbx_token }}">
+            {{ include('@Cbx/security/_current_password.html.twig', {id: 'cbx-host-security-codes-password', focus: cbx_problem.at == 'codes'}) }}
+            {{ include('@Cbx/security/_answer.html.twig', {at: 'codes'}) }}
+            <div class="cbx-host-security-actions">
+                <button class="cbx-host-button cbx-host-button-primary" type="submit" data-text-busy="{{ cbx_text('ACCOUNT_SECURITY_WORKING', 'One moment...') }}">{{ cbx_text('ACCOUNT_SECURITY_BACKUP_NEW', 'Make new backup codes') }}</button>
+                <a class="cbx-host-button" href="{{ path('cbx_staff_security') }}">{{ cbx_text('ACCOUNT_SECURITY_CANCEL', 'Cancel') }}</a>
+            </div>
+        </form>
+    </details>
     {% else %}
     <p class="cbx-host-security-text cbx-host-security-muted">{{ cbx_text('ACCOUNT_SECURITY_BACKUP_NEEDS_ONE', 'Backup codes come with an authenticator app or a passkey. Please set one up first.') }}</p>
     {% endif %}

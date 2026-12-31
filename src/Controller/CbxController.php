@@ -54,6 +54,9 @@ class CbxController
     /** What the product list was called before, with its id: an old link still says so, and CBX answers it */
     protected const FORMER_FIRST_PAGE = ['view' => 'productlisting', 'id' => 'listing_id'];
 
+    /** Values of embed() a view takes through a setter: a list of products, a product, a page of the configurator */
+    protected const SETTERS = ['list_id' => 'setListId', 'prod_id' => 'setProductId', 'page_id' => 'setPageId'];
+
     public function __construct(
         protected Start $start,
         protected RequestBridge $requests,
@@ -279,13 +282,30 @@ class CbxController
      * and `@Cbx/_body_end.html.twig` with `cbx_page`, CBX's page object (`Cbx::get(StandalonePage::class)`).
      * It never redirects and never ends the request; look at the response's status if the view can refuse.
      *
+     * A view is told by a setter which list, product or configurator page it is to show, not by the request: the values
+     * in SETTERS are handed over that way, as CBX's own controllers do it.
+     *
      * @param array<string, mixed> $values Request values for this view only
      */
     public function embed(Request $request, string $view, array $values = []): CbxResponse
     {
         $this->begin($request, []);
 
-        return Cbx::get(Kernel::class)->renderView($view, $values);
+        return Cbx::get(Kernel::class)->renderView($view, $values, fn (object $made) => $this->tellView($made, $values));
+    }
+
+    /**
+     * Gives a view what it is to show, before it is shown.
+     *
+     * @param array<string, mixed> $values
+     */
+    protected function tellView(object $view, array $values): void
+    {
+        foreach (static::SETTERS as $name => $setter) {
+            if (isset($values[$name]) && \is_numeric($values[$name]) && \is_callable([$view, $setter])) {
+                $view->$setter((int) $values[$name]);
+            }
+        }
     }
 
     /**

@@ -45,7 +45,7 @@ application that keeps its accounts elsewhere.
   (`_cbx_staff_sign_in_token`) where it has none ([The forms' token](#the-forms-token)).
 
 ```bash
-bin/console cbx:account:create you@example.org --first-name=Anna --role="Sales"
+bin/console cbx:account:create you@example.org --first-name=Anna --role="Order desk"
 bin/console cbx:account:create you@example.org --blocked --keep-password
 PASS=... bin/console cbx:account:create you@example.org --password-env=PASS
 ```

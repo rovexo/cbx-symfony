@@ -49,6 +49,15 @@ class AccountUser implements UserInterface, PasswordAuthenticatedUserInterface, 
         return ($this->passwordHash !== '') ? $this->passwordHash : null;
     }
 
+    /**
+     * The password was stored anew with a newer hash. The user in the session has to know it: Symfony compares it with
+     * the stored one on the next page, and signs out a person whose password has changed.
+     */
+    public function renewPasswordHash(#[\SensitiveParameter] string $passwordHash): void
+    {
+        $this->passwordHash = $passwordHash;
+    }
+
     public function getRoles(): array
     {
         return \array_values(\array_unique(['ROLE_USER', ...$this->roles]));

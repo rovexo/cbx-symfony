@@ -60,14 +60,33 @@ cbx:
 ```
 
 ```php
-public function __construct(HostConfig $config, protected SymfonyServices $symfony)
-{
-    parent::__construct($config);
-}
+namespace App\Cbx;
 
-// later, when it is needed
-$entityManager = $this->symfony->get('doctrine.orm.entity_manager');
+use Rovexo\CbxSymfony\Host\HostConfig;
+use Rovexo\CbxSymfony\Host\SymfonyBackOfficeMenu;
+use Rovexo\CbxSymfony\Host\SymfonyServices;
+
+class MyMenu extends SymfonyBackOfficeMenu
+{
+    public function __construct(HostConfig $config, protected SymfonyServices $symfony)
+    {
+        parent::__construct($config);
+    }
+
+    public function getPlace(): string
+    {
+        // When it is needed, not in the constructor
+        $entityManager = $this->symfony->get('doctrine.orm.entity_manager');
+        // ...
+
+        return parent::getPlace();
+    }
+}
 ```
+
+**The constructor is the one of the class you extend, with `SymfonyServices` added.** Each class has
+its own: `SymfonyBackOfficeMenu` asks for `HostConfig` alone, `SymfonyUrls` for six things. Copy it
+from the class. `SymfonyMailer`, `SymfonyCsrf` and `SymfonyHostEvents` have `$this->symfony` already.
 
 An id that is not listed is not there (`has()` says so). An observer or a template of the store
 asks the same way: `Cbx::get(SymfonyServices::class)->get(...)`.
@@ -108,7 +127,7 @@ top of each template says what it is and what a copy has to keep.
 | `_icon.html.twig` | The frame's icons | `name` (`box`, `toggle`, `menu`, `person`, `out`, `chevron`, `key`), `size` |
 | `unavailable.html.twig` | The page for 403, 404 and 410 | `cbx_status`, `cbx_title`, `cbx_reason`, `cbx_is_back_office`, `cbx_is_signed_in`, `cbx_sign_in_url` |
 | `staff_sign_in.html.twig` and `sign_in/password`, `step`, `help`, `asked`, `other`, `_passkey_texts` | The staff's sign-in page, one part per state | `cbx_state`, `cbx_layout`, `cbx_site_name`, `cbx_language`, `cbx_problem` (`text`, `kind`), `cbx_username`, `cbx_return`, `cbx_token`, `cbx_other_account`, `cbx_forgot_url`, `cbx_shop_url`, `cbx_passkeys_url`, `cbx_way`, `cbx_ways`, `cbx_store_name`, `cbx_reset_command` |
-| `staff_security.html.twig` and `security/password`, `app`, `backup_codes`, `passkeys`, `codes`, `_factor`, `_answer` | The staff's "Sign-in security" page | `cbx_problem` and `cbx_done` (`at`, `text`), `cbx_setup` (`secret`, `uri`, `qr`), `cbx_codes`, `cbx_token`, `cbx_support` (`secondFactor`, `passkeys`), `cbx_apps`, `cbx_passkeys`, `cbx_backup_codes`, `cbx_is_protected`, `cbx_asks_second_step`, `cbx_policy`, `cbx_email`, `cbx_passkeys_url`; in `_factor`: `factor` (`id`, `kind`, `title`, `added`, `used`, `remaining`), `rename`; in `_answer`: `at` |
+| `staff_security.html.twig` and `security/password`, `app`, `backup_codes`, `passkeys`, `codes`, `_factor`, `_current_password`, `_answer` | The staff's "Sign-in security" page | `cbx_problem` and `cbx_done` (`at`, `text`; `cbx_problem` also `factor`), `cbx_setup` (`secret`, `uri`, `qr`), `cbx_codes`, `cbx_token`, `cbx_support` (`secondFactor`, `passkeys`), `cbx_apps`, `cbx_passkeys`, `cbx_backup_codes`, `cbx_is_protected`, `cbx_asks_second_step`, `cbx_policy`, `cbx_email`, `cbx_passkeys_url`; in `_factor`: `factor` (`id`, `kind`, `title`, `added`, `used`, `remaining`), `rename`, `field`; in `_current_password`: `id`, `focus`; in `_answer`: `at`, `of` |
 
 What the frame's and the pages' parts show, and which classes the scripts need:
 [The back office](back-office.md).
@@ -321,10 +340,10 @@ database class (Doctrine migrations, plain SQL): call `Cbx::get(SchemaReader::cl
 
 ## Browser caches: the release number
 
-CBX puts its version behind the address of every script and stylesheet (`?version=4.2.0`). When files change
+CBX puts its version behind the address of every script and stylesheet (`?version=4.2.1`). When files change
 without a new version of CBX (your customization folder's assets, a patched component), define a function
 `getReleaseNumber(): string` anywhere that is loaded with every request, for instance in a file named under
-`autoload.files` in your `composer.json`. Its answer is added (`?version=4.2.0-17`), and browsers fetch the
+`autoload.files` in your `composer.json`. Its answer is added (`?version=4.2.1-17`), and browsers fetch the
 files anew when you raise it.
 
 ## Languages kept elsewhere than in the configuration

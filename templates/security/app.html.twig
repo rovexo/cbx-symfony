@@ -10,7 +10,7 @@
     {% if cbx_apps %}
     <ul class="cbx-host-security-list">
         {% for factor in cbx_apps %}
-        {{ include('@Cbx/security/_factor.html.twig') }}
+        {{ include('@Cbx/security/_factor.html.twig', {field: 'cbx-host-security-remove-app-' ~ loop.index}) }}
         {% endfor %}
     </ul>
     {% endif %}

@@ -1279,16 +1279,23 @@ body:has(> .cbx-host-signin) {
 	margin: 0;
 }
 
-.cbx-host-security-rename > summary {
+.cbx-host-security-rename > summary,
+.cbx-host-security-ask > summary {
 	list-style: none;
 }
 
-.cbx-host-security-rename > summary::-webkit-details-marker {
+.cbx-host-security-rename > summary::-webkit-details-marker,
+.cbx-host-security-ask > summary::-webkit-details-marker {
 	display: none;
 }
 
-.cbx-host-security-rename[open] > summary {
+.cbx-host-security-rename[open] > summary,
+.cbx-host-security-ask[open] > summary {
 	display: none;
+}
+
+.cbx-host-security-remove[open] {
+	flex: 1 0 100%;
 }
 
 .cbx-host-security-rename-form {

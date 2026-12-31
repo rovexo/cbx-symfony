@@ -233,8 +233,9 @@ return static function (ContainerConfigurator $container): void {
     foreach ($classes as $id => $class) {
         $alias = $services->alias($class, $id);
 
-        // Start::inScript() and code from before the ids ask the container for these two by class
-        if (\in_array($id, ['cbx.start', 'cbx.host'], true)) {
+        // Start::inScript() and code from before the ids ask the container for the first two by class. A route of the
+        // application names a controller by its class, and the framework fetches it from the container by that name.
+        if (\in_array($id, ['cbx.start', 'cbx.host'], true) || \str_starts_with($id, 'cbx.controller.')) {
             $alias->public();
         }
     }

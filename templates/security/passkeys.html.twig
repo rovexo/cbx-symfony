@@ -10,7 +10,7 @@
     {% if cbx_passkeys %}
     <ul class="cbx-host-security-list">
         {% for factor in cbx_passkeys %}
-        {{ include('@Cbx/security/_factor.html.twig', {rename: true}) }}
+        {{ include('@Cbx/security/_factor.html.twig', {rename: true, field: 'cbx-host-security-remove-passkey-' ~ loop.index}) }}
         {% endfor %}
     </ul>
     {% endif %}
@@ -31,12 +31,6 @@
                 <span>{{ cbx_text('ACCOUNT_SECURITY_PASSKEY_ADD', 'Add a passkey') }}</span>
             </button>
         </div>
-        <div class="cbx-host-security-answer" aria-live="polite">
-            {% if cbx_problem.at == 'passkeys' and cbx_problem.text != '' %}
-            <div class="cbx-host-message cbx-host-message-error" role="alert">{{ cbx_problem.text }}</div>
-            {% elseif cbx_done.at == 'passkeys' and cbx_done.text != '' %}
-            <div class="cbx-host-message cbx-host-message-success" role="status">{{ cbx_done.text }}</div>
-            {% endif %}
-        </div>
+        {{ include('@Cbx/security/_answer.html.twig', {at: 'passkeys'}) }}
     </form>
 </section>

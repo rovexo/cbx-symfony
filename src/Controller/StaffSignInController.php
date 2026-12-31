@@ -12,6 +12,7 @@ use Rovexo\CbxCore\Customer\AccountSecurity\HostFactors;
 use Rovexo\CbxCore\Customer\AccountSecurity\PendingSignIns;
 use Rovexo\CbxCore\Customer\AccountSecurity\SecondStep;
 use Rovexo\CbxCore\Customer\BuyingCompanies\SuspendedAccounts;
+use Rovexo\CbxCore\Customer\Customers;
 use Rovexo\CbxCore\Customer\SignIn\PasswordSignIns;
 use Rovexo\CbxCore\Customer\SignIn\SignInCompletion;
 use Rovexo\CbxCore\Framework\Console\CommandLine;
@@ -51,8 +52,8 @@ use Twig\Environment;
  * passkey needs the browser's script (public/sign-in.js).
  *
  * Only somebody who works in the back office is signed in here: for everybody else the password is never looked
- * at, and the answer is the one for a wrong password, so that a password tells nobody who is staff. (The question
- * for a passkey, asked with an address, does say whether that address has a passkey: passkeyOptions().)
+ * at, and the answer is the one for a wrong password, so that a password tells nobody who is staff. The question
+ * for a passkey, asked with an address, has one form for every address (passkeyOptions()).
  *
  * It asks CBX's contracts (HostUsers, BackOfficeUsers) and so works with the bundle's accounts and with an
  * application's own classes behind them. An application that signs its staff in through a firewall of its own
@@ -108,9 +109,11 @@ class StaffSignInController
         $password = (string) $request->request->get('password', '');
         // For a name that is no staff's no password is checked at all: a customer's right password says no more
         // than a wrong one, and signs nobody in
-        $outcome = ($this->getStaffAccountId($name) > 0 && $password !== '') ? Cbx::get(PasswordSignIns::class)->attempt($name, $password) : $this->refuse($password);
+        $accountId = $this->getStaffAccountId($name);
+        $before = Cbx::get(HostUsers::class)->getUserId();
+        $outcome = ($accountId > 0 && $password !== '') ? Cbx::get(PasswordSignIns::class)->attempt($name, $password) : $this->refuse($password);
 
-        if ($outcome === PasswordSignIns::OK) {
+        if ($outcome === PasswordSignIns::OK || $this->hasSignedIn($accountId, $before)) {
             return $this->finish(new RedirectResponse($this->getReturnAddress($request)));
         }
 
@@ -154,8 +157,9 @@ class StaffSignInController
         }
 
         $accountId = Value::int($pending['platformUserId']);
+        $before = Cbx::get(HostUsers::class)->getUserId();
 
-        if (!Cbx::get(SignInCompletion::class)->completePending(true)) {
+        if (!Cbx::get(SignInCompletion::class)->completePending(true) && !$this->hasSignedIn($accountId, $before)) {
             return $this->getPage($request, 'password', ['cbx_problem' => $this->getWrongAnswer()], Response::HTTP_UNAUTHORIZED);
         }
 
@@ -164,9 +168,9 @@ class StaffSignInController
 
     /**
      * The passkey's question for the browser, as JSON {options}: for the second step of the sign-in that waits, or,
-     * with a username, for signing in with the passkey alone. One answer whether the name is unknown, is no staff
-     * or has no passkey; a staff address with a passkey gets its question, which a browser needs to ask the key.
-     * Asking counts towards the limit of sign-ins from the visitor's address.
+     * with a username, for signing in with the passkey alone. Every name gets a question, of one and the same form
+     * (getNamedPasskeyOptions()); whether the answer is good is checked afterwards (passkey()). Asking counts
+     * towards the limit of sign-ins from the visitor's address.
      */
     public function passkeyOptions(Request $request): Response
     {
@@ -197,20 +201,26 @@ class StaffSignInController
             return $this->json(['message' => (string) Text::_('LOGIN_PASSKEY_ENTER_EMAIL', 'Enter your e-mail address first, then choose to sign in with a passkey.')], Response::HTTP_UNPROCESSABLE_ENTITY);
         }
 
-        $accountId = $this->getStaffAccountId($name);
-        $options = ($accountId > 0) ? $this->getPasskeyOptions($accountId) : '';
-
-        if ($options === '') {
-            return $this->json(['message' => (string) Text::_('LOGIN_PASSKEY_NONE', 'There is no passkey for this e-mail address. Please sign in with your password.')], Response::HTTP_NOT_FOUND);
+        if (!Cbx::get(HostFactors::class)->getSupport()['passkeys']) {
+            return $this->json(['message' => (string) Text::_('LOGIN_PASSKEY_NOT_AVAILABLE', 'Signing in with a passkey is not available here.')], Response::HTTP_NOT_FOUND);
         }
 
-        $session->set(PendingSignIns::PASSKEY_SESSION_KEY, ['platformUserId' => (string) $accountId, 'cbUserId' => 0, 'expires' => \time() + PendingSignIns::SECONDS]);
+        $accountId = $this->getStaffAccountId($name);
+        $options = $this->getNamedPasskeyOptions($accountId, $name);
+
+        $session->set(PendingSignIns::PASSKEY_SESSION_KEY, [
+            'platformUserId' => (string) $accountId,
+            'cbUserId' => 0,
+            'name' => \hash('sha256', \mb_strtolower($name)),
+            'expires' => \time() + PendingSignIns::SECONDS,
+        ]);
 
         return $this->json(['options' => $options], Response::HTTP_OK);
     }
 
     /**
-     * Signing in with a passkey alone: it counts as both steps (field response).
+     * Signing in with a passkey alone: it counts as both steps (field response). It has to be a passkey of the
+     * account whose name was given; every other answer of the browser gets the same refusal.
      */
     public function passkey(Request $request): Response
     {
@@ -221,15 +231,15 @@ class StaffSignInController
         $started = $session->get(PendingSignIns::PASSKEY_SESSION_KEY);
         $session->delete(PendingSignIns::PASSKEY_SESSION_KEY);
 
-        if (!\is_array($started) || empty($started['platformUserId']) || Value::int($started['expires'] ?? 0) < \time()) {
+        if (!\is_array($started) || Value::int($started['expires'] ?? 0) < \time()) {
             return $this->getPage($request, 'password', ['cbx_problem' => ['text' => (string) Text::_('LOGIN_PASSKEY_EXPIRED', 'The passkey sign-in took too long. Please try again.'), 'kind' => 'warning']], Response::HTTP_UNAUTHORIZED);
         }
 
-        $accountId = Value::int($started['platformUserId']);
+        $accountId = Value::int($started['platformUserId'] ?? 0);
         $response = (string) $request->request->get('response', '');
-        $limit = \ConfigboxRateLimitHelper::hit('signin_second_step', 'account:' . $accountId);
+        $limit = \ConfigboxRateLimitHelper::hit('signin_second_step', ($accountId > 0) ? 'account:' . $accountId : 'name:' . Value::text($started['name'] ?? ''));
 
-        if (empty($limit['allowed']) || $this->staff()->isPlatformBackOfficeUser($accountId) !== true || !Cbx::get(HostFactors::class)->checkPasskey($accountId, $response)) {
+        if (empty($limit['allowed']) || $accountId === 0 || $this->staff()->isPlatformBackOfficeUser($accountId) !== true || !Cbx::get(HostFactors::class)->checkPasskey($accountId, $response)) {
             return $this->getPage($request, 'password', ['cbx_problem' => ['text' => (string) Text::_('LOGIN_PASSKEY_FAILED', 'The passkey was not accepted. Please try again or sign in with your password.'), 'kind' => 'error']], Response::HTTP_UNAUTHORIZED);
         }
 
@@ -240,8 +250,10 @@ class StaffSignInController
         }
 
         $this->pending()->clear();
+        $before = Cbx::get(HostUsers::class)->getUserId();
+        $customerId = Cbx::get(Customers::class)->getIdByHostAccount($accountId) ?? 0;
 
-        if (!Cbx::get(SignInCompletion::class)->complete($accountId, 0, false, true)) {
+        if (!Cbx::get(SignInCompletion::class)->complete($accountId, $customerId, false, true) && !$this->hasSignedIn($accountId, $before)) {
             return $this->getPage($request, 'password', ['cbx_problem' => $this->getWrongAnswer()], Response::HTTP_UNAUTHORIZED);
         }
 
@@ -294,6 +306,17 @@ class StaffSignInController
     }
 
     /**
+     * Whether this request has signed the account in. CBX calls a sign-in complete once the session has a customer
+     * record too, which it does not look for in the back office; staff work there without one.
+     *
+     * @param int $before The account that was signed in before; 0 for nobody
+     */
+    protected function hasSignedIn(int $accountId, int $before): bool
+    {
+        return $accountId > 0 && $before !== $accountId && Cbx::get(HostUsers::class)->getUserId() === $accountId;
+    }
+
+    /**
      * The token for a form that signs out, for the application's own templates.
      */
     public function getToken(Request $request): string
@@ -307,6 +330,51 @@ class StaffSignInController
     protected function getPasskeyOptions(int $accountId): string
     {
         return Cbx::container()->has(AccountSecurity::class) ? Cbx::get(AccountSecurity::class)->getPasskeySignInOptions($accountId) : '';
+    }
+
+    /**
+     * The question for signing in with a passkey alone. It has one form for every name: the account's passkeys and
+     * its challenge where it has any, else a new challenge and ids that stay the same for the name
+     * (getStandInPasskeyIds()).
+     */
+    protected function getNamedPasskeyOptions(int $accountId, string $name): string
+    {
+        $own = \json_decode($this->getPasskeyOptions($accountId), true);
+
+        if (\is_array($own) && !empty($own['allowCredentials'])) {
+            return (string) \json_encode($own);
+        }
+
+        return (string) \json_encode(\ConfigboxWebAuthn::getRequestOptions(\ConfigboxWebAuthn::newChallenge(), $this->getSiteHost(), $this->getStandInPasskeyIds($name)));
+    }
+
+    /**
+     * Ids for the question to a name without a passkey, as the WebAuthn specification describes it ("Username
+     * Enumeration"): made from the name with the application's secret, in numbers and lengths passkeys have.
+     *
+     * @return list<string> Bytes
+     */
+    protected function getStandInPasskeyIds(string $name): array
+    {
+        $make = fn (string $what): string => \hash_hmac('sha256', 'cbx-passkey-question:' . $what . \mb_strtolower(\trim($name)), $this->config->secret, true);
+        $seed = $make('');
+        $lengths = [16, 20, 32, 32, 48, 64];
+        $ids = [];
+
+        for ($number = 1; $number <= ((\ord($seed[0]) < 52) ? 2 : 1); $number++) {
+            $length = $lengths[\ord($seed[$number]) % \count($lengths)];
+            $ids[] = \substr($make($number . ':1:') . $make($number . ':2:'), 0, $length);
+        }
+
+        return $ids;
+    }
+
+    /**
+     * The host name passkeys belong to.
+     */
+    protected function getSiteHost(): string
+    {
+        return \strtolower((string) \parse_url(Cbx::get(Urls::class)->getUrlBase(), PHP_URL_HOST));
     }
 
     /**

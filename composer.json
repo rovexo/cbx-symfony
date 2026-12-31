@@ -39,7 +39,7 @@
         "symfony/service-contracts": "^3.5",
         "symfony/twig-bundle": "^7.4 || ^8.0",
         "twig/twig": "^3.12 || ^4.0",
-        "rovexo/cbx-lib": "4.2.0"
+        "rovexo/cbx-lib": "4.2.1"
     },
     "suggest": {
         "symfony/security-bundle": "To sign the bundle's accounts in at a firewall of your application (docs/accounts.md)",
@@ -54,5 +54,5 @@
             "Rovexo\\CbxSymfony\\": "src/"
         }
     },
-    "version": "4.2.0"
+    "version": "4.2.1"
 }

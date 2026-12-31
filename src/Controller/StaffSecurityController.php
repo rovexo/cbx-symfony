@@ -128,12 +128,10 @@ class StaffSecurityController extends CbxController
     protected function changePassword(Request $request, int $accountId): Response
     {
         $users = Cbx::get(HostUsers::class);
-        $current = (string) $request->request->get('current_password', '');
         $new = (string) $request->request->get('new_password', '');
-        $limit = \ConfigboxRateLimitHelper::hit('signin');
 
-        if (!$limit['allowed'] || $current === '' || $users->authenticateAccount($accountId, $current) !== true) {
-            return $this->getPage($request, $accountId, ['cbx_problem' => ['at' => 'password', 'text' => Text::_('ACCOUNT_SECURITY_PASSWORD_CURRENT_WRONG', 'Your current password is not right.')]], Response::HTTP_UNPROCESSABLE_ENTITY);
+        if (!$this->isCurrentPassword($request, $accountId)) {
+            return $this->askPasswordAgain($request, $accountId, 'password');
         }
 
         $problem = ($new === '') ? Text::_('Please enter a new password.') : \ConfigboxPasswordRules::getProblem($new, $this->getEmailOf($accountId));
@@ -214,9 +212,14 @@ class StaffSecurityController extends CbxController
 
     /**
      * New backup codes; the ones before stop working. The answer is the page with the codes, shown this once.
+     * Field: current_password.
      */
     protected function makeBackupCodes(Request $request, int $accountId): Response
     {
+        if (!$this->isCurrentPassword($request, $accountId)) {
+            return $this->askPasswordAgain($request, $accountId, 'codes');
+        }
+
         $security = $this->security();
 
         if ($security === null || !$this->isProtected($this->getFactors($accountId))) {
@@ -230,7 +233,7 @@ class StaffSecurityController extends CbxController
     }
 
     /**
-     * Removes an app or a passkey. Field: factor_id.
+     * Removes an app or a passkey. Fields: factor_id, current_password.
      */
     protected function removeFactor(Request $request, int $accountId): Response
     {
@@ -242,6 +245,10 @@ class StaffSecurityController extends CbxController
         foreach ($this->getFactors($accountId) as $factor) {
             $protecting += ($factor['kind'] !== 'backup_codes') ? 1 : 0;
             $target = ($factor['id'] === $factorId) ? $factor : $target;
+        }
+
+        if (!$this->isCurrentPassword($request, $accountId)) {
+            return $this->askPasswordAgain($request, $accountId, (($target['kind'] ?? '') === 'passkey') ? 'passkeys' : 'app', ($target !== null) ? $factorId : '');
         }
 
         if ($security === null || $target === null || $target['kind'] === 'backup_codes') {
@@ -320,6 +327,32 @@ class StaffSecurityController extends CbxController
     }
 
     /**
+     * Whether the field current_password holds the password of the person who is signed in. A try counts towards the
+     * limit of sign-ins from the visitor's address; over the limit no password is right.
+     */
+    protected function isCurrentPassword(Request $request, int $accountId): bool
+    {
+        $password = (string) $request->request->get('current_password', '');
+        $limit = \ConfigboxRateLimitHelper::hit('signin');
+
+        return !empty($limit['allowed']) && $password !== '' && Cbx::get(HostUsers::class)->authenticateAccount($accountId, $password) === true;
+    }
+
+    /**
+     * The page again, with "Your current password is not right." at a section, and the form that was sent open.
+     *
+     * @param string $factorId The app or passkey the form was for
+     */
+    protected function askPasswordAgain(Request $request, int $accountId, string $at, string $factorId = ''): Response
+    {
+        return $this->getPage($request, $accountId, ['cbx_problem' => [
+            'at' => $at,
+            'text' => Text::_('ACCOUNT_SECURITY_PASSWORD_CURRENT_WRONG', 'Your current password is not right.'),
+            'factor' => $factorId,
+        ]], Response::HTTP_UNPROCESSABLE_ENTITY);
+    }
+
+    /**
      * @return list<string> To show once; none when the account has codes already or the host keeps none
      */
     protected function makeFirstBackupCodes(int $accountId): array
@@ -358,7 +391,7 @@ class StaffSecurityController extends CbxController
      * The page, in the back office's frame.
      *
      * @param array<string, mixed> $data cbx_problem and cbx_done {at, text}: what a form answered, shown at its
-     *        section; cbx_setup {secret, uri, qr}: an app's set-up that waits for its code; cbx_codes: backup
+     *        section (cbx_problem.factor: at this app or passkey of it); cbx_setup {secret, uri, qr}: an app's set-up that waits for its code; cbx_codes: backup
      *        codes to show this once
      */
     protected function getPage(Request $request, int $accountId, array $data = [], int $status = Response::HTTP_OK): Response

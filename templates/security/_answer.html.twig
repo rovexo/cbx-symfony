@@ -1,8 +1,11 @@
-{# What a form of the section `at` answered: a problem or what was done. Empty otherwise. #}
+{#
+  What a form of the section `at` answered: a problem or what was done. Empty otherwise. `of`: the app or passkey the
+  form is for; a problem with one of them stands at its own form.
+#}
 <div class="cbx-host-security-answer" aria-live="polite">
-    {% if cbx_problem.at == at and cbx_problem.text != '' %}
+    {% if cbx_problem.at == at and cbx_problem.text != '' and cbx_problem.factor|default('') == of|default('') %}
     <div class="cbx-host-message cbx-host-message-error" role="alert">{{ cbx_problem.text }}</div>
-    {% elseif cbx_done.at == at and cbx_done.text != '' %}
+    {% elseif cbx_done.at == at and cbx_done.text != '' and of|default('') == '' %}
     <div class="cbx-host-message cbx-host-message-success" role="status">{{ cbx_done.text }}</div>
     {% endif %}
 </div>

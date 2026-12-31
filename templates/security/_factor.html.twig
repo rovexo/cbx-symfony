@@ -1,7 +1,10 @@
 {#
   One app or passkey in its list: name, dates, "Remove", and for a passkey "Rename" (rename: true). The forms'
-  fields: factor_id, _token, and title for the new name.
+  fields: factor_id, _token, title for the new name, and current_password for "Remove". `field`: the id of that
+  form's password field.
 #}
+{% set at = rename|default(false) ? 'passkeys' : 'app' %}
+{% set asked = cbx_problem.at == at and cbx_problem.factor|default('') == factor.id %}
 <li class="cbx-host-security-item">
     <div class="cbx-host-security-item-text">
         <strong class="cbx-host-security-item-name">{{ factor.title }}</strong>
@@ -22,10 +25,19 @@
             </form>
         </details>
         {% endif %}
-        <form method="post" action="{{ path('cbx_staff_security_act', {action: 'remove'}) }}" data-confirm="{{ cbx_text('ACCOUNT_SECURITY_CONFIRM_REMOVE', 'Remove this? You can no longer use it to sign in.') }}">
-            <input type="hidden" name="_token" value="{{ cbx_token }}">
-            <input type="hidden" name="factor_id" value="{{ factor.id }}">
-            <button class="cbx-host-button cbx-host-button-small cbx-host-button-danger" type="submit" data-text-busy="{{ cbx_text('ACCOUNT_SECURITY_WORKING', 'One moment...') }}">{{ cbx_text('ACCOUNT_SECURITY_REMOVE', 'Remove') }}</button>
-        </form>
+        <details class="cbx-host-security-ask cbx-host-security-remove"{{ asked ? ' open' : '' }}>
+            <summary class="cbx-host-button cbx-host-button-small cbx-host-button-danger">{{ cbx_text('ACCOUNT_SECURITY_REMOVE', 'Remove') }}</summary>
+            <form class="cbx-host-security-form" method="post" action="{{ path('cbx_staff_security_act', {action: 'remove'}) }}">
+                <p class="cbx-host-security-text">{{ cbx_text('ACCOUNT_SECURITY_CONFIRM_REMOVE', 'Remove this? You can no longer use it to sign in.') }}</p>
+                <input type="hidden" name="_token" value="{{ cbx_token }}">
+                <input type="hidden" name="factor_id" value="{{ factor.id }}">
+                {{ include('@Cbx/security/_current_password.html.twig', {id: field|default('cbx-host-security-remove-' ~ factor.id), focus: asked}) }}
+                {{ include('@Cbx/security/_answer.html.twig', {at: at, of: factor.id}) }}
+                <div class="cbx-host-security-actions">
+                    <button class="cbx-host-button cbx-host-button-danger" type="submit" data-text-busy="{{ cbx_text('ACCOUNT_SECURITY_WORKING', 'One moment...') }}">{{ cbx_text('ACCOUNT_SECURITY_REMOVE', 'Remove') }}</button>
+                    <a class="cbx-host-button" href="{{ path('cbx_staff_security') }}">{{ cbx_text('ACCOUNT_SECURITY_CANCEL', 'Cancel') }}</a>
+                </div>
+            </form>
+        </details>
     </div>
 </li>

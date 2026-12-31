@@ -118,7 +118,8 @@ button `.cbx-host-signin-passkey` names where to ask for the passkey's question
   account its company suspended are CBX's rules and texts.
 - An account with an authenticator app or a passkey is asked for its second step on the same
   page (`Customer\AccountSecurity\SecondStep`); too many wrong codes send it back to the
-  password. A passkey alone signs in without password and second step.
+  password. A passkey alone signs in without password and second step: its question has
+  one form for every address, and the passkey has to be one of the address's account.
 - "I have none of these any more" tells whoever may reset the account
   (`Customer\AccountSecurity\Help\SignInHelp`); a stolen device signs the account out everywhere
   at once. The only administrator is reset on the server: `bin/console cbx:signin:reset`.
@@ -151,13 +152,17 @@ area.
   `passkey`, `passkey-rename`) and the token `_token`. What is secret (the app's key, backup
   codes) is only in the answer to the form that asked for it. Only adding a passkey needs the
   script `staff-security.js`.
+- **The current password is asked for** before the password is changed, before new backup codes, and
+  before an app or passkey is removed (field `current_password`, in
+  `security/_current_password.html.twig`; `StaffSecurityController::isCurrentPassword()`). Each try
+  counts towards the limit of sign-ins.
 - **The store's rules apply:** the password rules of CBX, the limit on tries, and the policy for
   staff (Settings: with "required", the last app or passkey cannot be removed).
 - **Without `cbx.account_security`** the page has the password alone.
 
 | To change | Do this |
 |---|---|
-| The page or one section | Copy `@Cbx/staff_security.html.twig` or a part of `@Cbx/security/` (`password`, `app`, `backup_codes`, `passkeys`, `codes`, `_factor`, `_answer`) to `templates/bundles/CbxBundle/` |
+| The page or one section | Copy `@Cbx/staff_security.html.twig` or a part of `@Cbx/security/` (`password`, `app`, `backup_codes`, `passkeys`, `codes`, `_factor`, `_current_password`, `_answer`) to `templates/bundles/CbxBundle/` |
 | A text | It is CBX's (`ACCOUNT_SECURITY_...`): `overrides.ini` of the customization folder |
 | The look | `.cbx-host-security*` and the `--cbx-host-*` properties in your own stylesheet |
 | What an action does | Your own class that extends `StaffSecurityController` (every action is a `protected` method, named in `ACTIONS`), set as the service of that name |

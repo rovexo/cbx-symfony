@@ -38,7 +38,7 @@ use Rovexo\CbxSymfony\Security\Passwords;
 class CbxBundle extends AbstractBundle
 {
     /** The version of CBX this bundle belongs to: the two are released together */
-    public const VERSION = '4.2.0';
+    public const VERSION = '4.2.1';
 
     protected string $extensionAlias = 'cbx';
 

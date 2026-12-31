@@ -96,6 +96,7 @@ class AccountUserProvider implements UserProviderInterface, PasswordUpgraderInte
 
         $this->start->forRequest();
         Cbx::get(AccountStore::class)->change($user->getCbxAccountId(), ['password' => $newHashedPassword]);
+        $user->renewPasswordHash($newHashedPassword);
     }
 
     public function refreshUser(UserInterface $user): UserInterface
